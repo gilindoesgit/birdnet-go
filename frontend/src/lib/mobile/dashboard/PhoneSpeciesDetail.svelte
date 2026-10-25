@@ -21,6 +21,8 @@
     novelty: NoveltyCategory | null;
     /** Species picture, or null when thumbnails are turned off. */
     imageUrl: string | null;
+    /** Count that fills the chart height, shared with the table rows. */
+    scaleMax: number;
     speciesUrl: string;
     maxHour: number;
     sunriseHour: number | null;
@@ -34,6 +36,7 @@
     displayName,
     novelty,
     imageUrl,
+    scaleMax,
     speciesUrl,
     maxHour,
     sunriseHour,
@@ -109,6 +112,7 @@
       counts={item.hourly_counts}
       {maxHour}
       height={CHART_HEIGHT_PX}
+      {scaleMax}
       {sunriseHour}
       {sunsetHour}
     />
