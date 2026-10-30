@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/assert"
@@ -184,7 +185,7 @@ func TestBuildAdvancedSearchFilters_ConfidenceRange(t *testing.T) {
 		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{
 			ConfidenceMin: "60",
 			ConfidenceMax: "85",
-		})
+		}, time.Now())
 		require.NotNil(t, filters.ConfidenceRange)
 		assert.InDelta(t, 0.60, filters.ConfidenceRange.Min, 1e-9)
 		assert.InDelta(t, 0.85, filters.ConfidenceRange.Max, 1e-9)
@@ -192,7 +193,7 @@ func TestBuildAdvancedSearchFilters_ConfidenceRange(t *testing.T) {
 
 	t.Run("a lone minimum leaves the maximum open", func(t *testing.T) {
 		t.Parallel()
-		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{ConfidenceMin: "70"})
+		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{ConfidenceMin: "70"}, time.Now())
 		require.NotNil(t, filters.ConfidenceRange)
 		assert.InDelta(t, 0.70, filters.ConfidenceRange.Min, 1e-9)
 		assert.InDelta(t, 1.0, filters.ConfidenceRange.Max, 1e-9,
@@ -201,7 +202,7 @@ func TestBuildAdvancedSearchFilters_ConfidenceRange(t *testing.T) {
 
 	t.Run("a lone maximum leaves the minimum at zero", func(t *testing.T) {
 		t.Parallel()
-		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{ConfidenceMax: "40"})
+		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{ConfidenceMax: "40"}, time.Now())
 		require.NotNil(t, filters.ConfidenceRange)
 		assert.InDelta(t, 0.0, filters.ConfidenceRange.Min, 1e-9)
 		assert.InDelta(t, 0.40, filters.ConfidenceRange.Max, 1e-9)
@@ -209,7 +210,7 @@ func TestBuildAdvancedSearchFilters_ConfidenceRange(t *testing.T) {
 
 	t.Run("no bounds leaves the range unset", func(t *testing.T) {
 		t.Parallel()
-		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{})
+		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{}, time.Now())
 		assert.Nil(t, filters.ConfidenceRange)
 	})
 }
@@ -226,7 +227,7 @@ func TestBuildAdvancedSearchFilters_VerifiedStatus(t *testing.T) {
 			datastore.VerifiedStatusFalsePositive,
 			datastore.VerifiedStatusUnverified,
 		} {
-			filters := h.buildAdvancedSearchFilters(&detectionQueryParams{Verified: status})
+			filters := h.buildAdvancedSearchFilters(&detectionQueryParams{Verified: status}, time.Now())
 			assert.Equal(t, status, filters.VerifiedStatus)
 			assert.Nil(t, filters.Verified, "a verdict must not also set the legacy boolean")
 		}
@@ -234,7 +235,7 @@ func TestBuildAdvancedSearchFilters_VerifiedStatus(t *testing.T) {
 
 	t.Run("any clears the filter", func(t *testing.T) {
 		t.Parallel()
-		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{Verified: datastore.VerifiedStatusAny})
+		filters := h.buildAdvancedSearchFilters(&detectionQueryParams{Verified: datastore.VerifiedStatusAny}, time.Now())
 		assert.Empty(t, filters.VerifiedStatus)
 		assert.Nil(t, filters.Verified)
 	})
@@ -245,7 +246,7 @@ func TestBuildAdvancedSearchFilters_VerifiedStatus(t *testing.T) {
 			"true": true, "human": true, "yes": true, "1": true,
 			"false": false, "no": false, "0": false,
 		} {
-			filters := h.buildAdvancedSearchFilters(&detectionQueryParams{Verified: value})
+			filters := h.buildAdvancedSearchFilters(&detectionQueryParams{Verified: value}, time.Now())
 			require.NotNil(t, filters.Verified, "value %q must set the legacy boolean", value)
 			assert.Equal(t, want, *filters.Verified, "value %q", value)
 			assert.Empty(t, filters.VerifiedStatus, "value %q must not set a verdict", value)
@@ -277,7 +278,7 @@ func TestBuildAdvancedSearchFilters_TimeOfDay(t *testing.T) {
 	for _, tc := range tests {
 		t.Run("timeOfDay="+tc.param, func(t *testing.T) {
 			t.Parallel()
-			filters := h.buildAdvancedSearchFilters(&detectionQueryParams{TimeOfDay: tc.param})
+			filters := h.buildAdvancedSearchFilters(&detectionQueryParams{TimeOfDay: tc.param}, time.Now())
 			assert.Equal(t, tc.want, filters.TimeOfDay)
 		})
 	}
@@ -301,10 +302,10 @@ func TestAdvancedPageKey_DistinguishesConfidenceBounds(t *testing.T) {
 	withBoth.ConfidenceMax = "90"
 
 	keys := []apicore.DetectionPageKey{
-		*base.advancedPageKey(),
-		*withMin.advancedPageKey(),
-		*withMax.advancedPageKey(),
-		*withBoth.advancedPageKey(),
+		*base.advancedPageKey(time.Now(), time.UTC),
+		*withMin.advancedPageKey(time.Now(), time.UTC),
+		*withMax.advancedPageKey(time.Now(), time.UTC),
+		*withBoth.advancedPageKey(time.Now(), time.UTC),
 	}
 
 	seen := make(map[apicore.DetectionPageKey]struct{}, len(keys))

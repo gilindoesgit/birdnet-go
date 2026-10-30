@@ -8,6 +8,7 @@ import (
 	"github.com/tphakala/birdnet-go/internal/errors"
 	"github.com/tphakala/birdnet-go/internal/logger"
 	"github.com/tphakala/birdnet-go/internal/suncalc"
+	"github.com/tphakala/birdnet-go/internal/wallclock"
 	"gorm.io/gorm"
 )
 
@@ -122,10 +123,10 @@ func resolveTimeOfDayBounds(startDateStr, endDateStr string, sc *suncalc.SunCalc
 		}
 	}
 
-	// Parse dates in local timezone to match how notes store their times.
-	// Using time.Parse would return UTC, causing a ~1 second discrepancy in
-	// sunrise/sunset calculations vs the actual note timestamps.
-	startDate, err := time.ParseInLocation(time.DateOnly, startDateStr, time.Local)
+	// Read the range as calendar dates. Counting or stepping through instants is wrong
+	// across a DST change: a day is 23 or 25 hours long, and a skipped local midnight
+	// parses to an instant on a neighboring date.
+	startDate, err := wallclock.ParseDate(startDateStr)
 	if err != nil {
 		return nil, errors.New(err).
 			Component("datastore").
@@ -134,7 +135,7 @@ func resolveTimeOfDayBounds(startDateStr, endDateStr string, sc *suncalc.SunCalc
 			Context("start_date", startDateStr).
 			Build()
 	}
-	endDate, err := time.ParseInLocation(time.DateOnly, endDateStr, time.Local)
+	endDate, err := wallclock.ParseDate(endDateStr)
 	if err != nil {
 		return nil, errors.New(err).
 			Component("datastore").
@@ -144,7 +145,7 @@ func resolveTimeOfDayBounds(startDateStr, endDateStr string, sc *suncalc.SunCalc
 			Build()
 	}
 
-	if endDate.Before(startDate) {
+	if endDate.Compare(startDate) < 0 {
 		return nil, errors.Newf("end date cannot be before start date").
 			Component("datastore").
 			Category(errors.CategoryValidation).
@@ -155,7 +156,8 @@ func resolveTimeOfDayBounds(startDateStr, endDateStr string, sc *suncalc.SunCalc
 	}
 
 	// Limit date range to avoid excessively long queries
-	if endDate.Sub(startDate).Hours() > maxTimeOfDayFilterDays*24 {
+	spanDays := wallclock.DaysBetween(startDate, endDate)
+	if spanDays > maxTimeOfDayFilterDays {
 		return nil, errors.Newf("date range for TimeOfDay filter cannot exceed %d days", maxTimeOfDayFilterDays).
 			Component("datastore").
 			Category(errors.CategoryValidation).
@@ -165,7 +167,7 @@ func resolveTimeOfDayBounds(startDateStr, endDateStr string, sc *suncalc.SunCalc
 			Build()
 	}
 
-	dayCount := int(endDate.Sub(startDate).Hours()/24) + 1
+	dayCount := spanDays + 1
 	bounds := make([]timeOfDayBounds, 0, dayCount)
 	window := suncalc.SunEventWindow // sunrise/sunset transition half-width (single source of truth)
 
@@ -174,9 +176,10 @@ func resolveTimeOfDayBounds(startDateStr, endDateStr string, sc *suncalc.SunCalc
 	// against its own date's sun events. GetSunEventTimes caches internally, so
 	// computing per date adds no meaningful cost while removing the day-to-day
 	// drift that let the filter diverge from the per-row label near the solstices.
-	for d := startDate; !d.After(endDate); d = d.AddDate(0, 0, 1) {
-		dateStr := d.Format(time.DateOnly)
-		sunTimes, err := sc.GetSunEventTimes(sunEventAnchor(d))
+	for d := range wallclock.Dates(startDate, endDate) {
+		dateStr := d.String()
+		// Noon on the date in time.Local, defined even where midnight is skipped.
+		sunTimes, err := sc.GetSunEventTimes(wallclock.At(d, sunEventAnchorHour, 0, 0, time.Local))
 		if err != nil {
 			GetLogger().Warn("Could not get sun times for date, skipping for TimeOfDay filter",
 				logger.String("date", dateStr),

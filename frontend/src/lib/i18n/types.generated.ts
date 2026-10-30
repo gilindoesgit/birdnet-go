@@ -375,6 +375,7 @@ export type TranslationKey =
   | 'notifications.content.settings.extendedCaptureRestartRequired'
   | 'notifications.content.settings.equalizerUpdateFailed'
   | 'notifications.content.settings.equalizerUpdated'
+  | 'notifications.content.settings.equalizerFiltersSkipped' // params: count, sources
   | 'notifications.content.settings.savedSuccessfully'
   | 'notifications.content.settings.saveFailed'
   | 'notifications.content.migration.startedTitle'
@@ -387,6 +388,16 @@ export type TranslationKey =
   | 'notifications.content.migration.completedMessage'
   | 'notifications.content.migration.errorTitle'
   | 'notifications.content.migration.errorMessage'
+  | 'notifications.content.migration.legacyNotStartedTitle'
+  | 'notifications.content.migration.legacyNotStartedMessage'
+  | 'notifications.content.migration.legacyInProgressTitle'
+  | 'notifications.content.migration.legacyInProgressMessage'
+  | 'notifications.content.migration.legacyNeedsAttentionTitle'
+  | 'notifications.content.migration.legacyNeedsAttentionMessage'
+  | 'notifications.content.migration.legacyRestartRequiredTitle'
+  | 'notifications.content.migration.legacyRestartRequiredMessage'
+  | 'notifications.content.database.serverAttentionTitle'
+  | 'notifications.content.database.serverAttentionMessage'
   | 'notifications.content.cleanup.completeTitle'
   | 'notifications.content.cleanup.completeMessage' // params: space
   | 'notifications.content.cleanup.failedTitle'
@@ -663,6 +674,7 @@ export type TranslationKey =
   | 'dashboard.acousticModels.loadFailedAction'
   | 'dashboard.acousticModels.failingTitle' // params: count
   | 'dashboard.acousticModels.failingMessage' // params: count, models
+  | 'dashboard.legacyDatabase.action'
   | 'dashboard.banner.title'
   | 'dashboard.banner.titlePlaceholder'
   | 'dashboard.banner.description'
@@ -1360,6 +1372,8 @@ export type TranslationKey =
   | 'system.database.migration.prerequisites.checks.disk_space.name'
   | 'system.database.migration.prerequisites.checks.legacy_accessible.name'
   | 'system.database.migration.prerequisites.checks.sqlite_integrity.name'
+  | 'system.database.migration.prerequisites.checks.mysql_server_version.name'
+  | 'system.database.migration.prerequisites.checks.mysql_charset.name'
   | 'system.database.migration.prerequisites.checks.mysql_table_health.name'
   | 'system.database.migration.prerequisites.checks.write_permission.name'
   | 'system.database.migration.prerequisites.checks.mysql_permissions.name'
@@ -1851,6 +1865,7 @@ export type TranslationKey =
   | 'settings.actions.noChangesToSave'
   | 'settings.errors.loadFailed'
   | 'settings.errors.saveFailed'
+  | 'settings.errors.changedElsewhere'
   | 'settings.errors.databaseStatsFailed'
   | 'settings.errors.csvDownloadFailed'
   | 'settings.card.changed'
@@ -3192,7 +3207,6 @@ export type TranslationKey =
   | 'settings.security.validation.invalidEntry' // params: tab, field
   | 'settings.security.validation.pendingEntry' // params: tab, field
   | 'settings.species.pageLabel'
-  | 'settings.species.saveError' // params: species
   | 'settings.species.configUpdated' // params: species
   | 'settings.species.configAdded' // params: species
   | 'settings.species.duplicateConfigError' // params: species
@@ -4480,6 +4494,10 @@ export type TranslationParams = {
     window_minutes: string | number;
     sample_error: string | number;
   };
+  'notifications.content.settings.equalizerFiltersSkipped': {
+    count: string | number;
+    sources: string | number;
+  };
   'notifications.content.cleanup.completeMessage': { space: string | number };
   'notifications.content.buffer.overloadMessage': {
     dropRate: string | number;
@@ -4908,7 +4926,6 @@ export type TranslationParams = {
   };
   'settings.security.validation.invalidEntry': { tab: string | number; field: string | number };
   'settings.security.validation.pendingEntry': { tab: string | number; field: string | number };
-  'settings.species.saveError': { species: string | number };
   'settings.species.configUpdated': { species: string | number };
   'settings.species.configAdded': { species: string | number };
   'settings.species.duplicateConfigError': { species: string | number };

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/tphakala/birdnet-go/internal/analysis/jobqueue"
+	"github.com/tphakala/birdnet-go/internal/analysis/privacyrollup"
 	"github.com/tphakala/birdnet-go/internal/analysis/species"
 	"github.com/tphakala/birdnet-go/internal/audiocore"
 	"github.com/tphakala/birdnet-go/internal/audiocore/audioformat"
@@ -77,25 +78,47 @@ type Processor struct {
 	Metrics                *observability.Metrics
 	DynamicThresholds      map[string]*DynamicThreshold
 	thresholdsMutex        sync.RWMutex        // Mutex to protect access to DynamicThresholds
-	pendingResets          map[string]struct{} // Species names pending reset, protected by thresholdsMutex
-	pendingResetAll        bool                // True if a full reset is pending, protected by thresholdsMutex
-	pendingDetections      map[string]PendingDetection
-	pendingMutex           sync.RWMutex // RWMutex to protect access to pendingDetections (RLock for snapshots)
-	dogDetectionMutex      sync.Mutex
-	detectionMutex         sync.RWMutex // Mutex to protect LastDogDetection and LastHumanDetection maps
-	vadGate                *vadGate     // Lazily-loaded Silero VAD speech gate for the privacy filter
+	pendingResets          map[string]struct{} // Species whose reset delete failed; retried at the start of the next persistence cycle, protected by thresholdsMutex
+	pendingResetAll        bool                // True if the delete-all of a full reset failed; retried at the start of the next persistence cycle, protected by thresholdsMutex
+
+	// thresholdResetBarrier is the reset whose database deletes are running, nil
+	// otherwise, protected by thresholdsMutex. At most one exists at a time because
+	// resets hold the persistence lock for their whole run.
+	thresholdResetBarrier *thresholdResetBarrier
+
+	// thresholdPersistSlot is a one-slot lock that serializes dynamic threshold
+	// persistence cycles and resets. Resets also rely on it to keep a cycle from
+	// writing a re-learned row before their row delete. It is created on first use
+	// through thresholdPersistOnce so zero-value Processors in tests work. Lock
+	// order: take it before thresholdsMutex, never while holding thresholdsMutex.
+	thresholdPersistOnce sync.Once
+	thresholdPersistSlot chan struct{}
+
+	pendingDetections map[string]PendingDetection
+	pendingMutex      sync.RWMutex // RWMutex to protect access to pendingDetections (RLock for snapshots)
+	dogDetectionMutex sync.Mutex
+	detectionMutex    sync.RWMutex // Mutex to protect LastDogDetection and LastHumanDetection maps
+	vadGate           *vadGate     // Lazily-loaded Silero VAD speech gate for the privacy filter
 	// privacyCoverage lists the audio spans each (source, model, detector) has
 	// scored for speech, guarded by detectionMutex. The privacy coverage gate
 	// defers a pending detection until its saved clip span is inside one of them.
 	privacyCoverage map[coverageKey][]audioSpan
 	// heldLabelHits holds the label hit of each source waiting for a second hit
 	// (see recordLabelHit), guarded by detectionMutex and created lazily.
-	heldLabelHits map[string]heldLabelHit
+	heldLabelHits map[string]humanHit
 	// humanHits lists the counted speech hits of each source with the model or
 	// VAD gate that produced them (see appendHumanHitLocked), guarded by
-	// detectionMutex and created lazily. The discard log reads it to name every
-	// contributor to a verdict.
-	humanHits        map[string][]humanHit
+	// detectionMutex and created lazily. The discard log and the discard rows read
+	// it to name every contributor to a verdict.
+	humanHits map[string][]humanHit
+	// humanHitsCapDropped holds, per source, the latest stamp of a hit that the cap
+	// (humanHitMaxPerSource) dropped from humanHits. It is guarded by
+	// detectionMutex and created lazily.
+	humanHitsCapDropped map[string]time.Time
+	// privacyRollup receives privacy filter activity for the hourly rollup. It is
+	// set once before Start (SetPrivacyRollup) and never written again, so it needs
+	// no lock; nil leaves every hit site a no-op.
+	privacyRollup    privacyrollup.Recorder
 	controlChan      chan string
 	JobQueue         *jobqueue.JobQueue // Queue for managing job retries
 	workerCancel     context.CancelFunc // Function to cancel worker goroutines
@@ -240,15 +263,66 @@ type Detections struct {
 	Results       []detection.AdditionalResult // Additional BirdNET prediction results
 }
 
-// PendingDetection struct represents a single detection held in memory,
-// including its last updated timestamp and a deadline for flushing it to the worker queue.
+// taskDetectionFor returns the detection payload to queue with action. The
+// database save can sit in the queue for a whole retry window and reads nothing
+// from the payload, so it gets a copy without the PCM audio instead of pinning
+// it.
+func taskDetectionFor(det *Detections, action Action) Detections {
+	switch a := action.(type) {
+	case *DatabaseAction:
+	case *CompositeAction:
+		if len(a.Actions) == 0 || !isDatabaseAction(a.Actions[0]) {
+			return *det
+		}
+	default:
+		return *det
+	}
+	return Detections{CorrelationID: det.CorrelationID, Result: det.Result, Results: det.Results}
+}
+
+// isDatabaseAction reports whether action is a DatabaseAction.
+func isDatabaseAction(action Action) bool {
+	_, ok := action.(*DatabaseAction)
+	return ok
+}
+
 // ModelContribution tracks a single AI model's detection activity for a pending detection.
+// Update it only through recordHit so the statistics stay consistent.
 type ModelContribution struct {
 	HitCount      int       // Number of times this model detected the species
 	MaxConfidence float64   // Highest confidence seen from this model
-	LastHitAt     time.Time // When this model last detected the species
+	MinConfidence float64   // Lowest confidence seen from this model
+	ConfidenceSum float64   // Sum of the confidences of this model's hits
+	FirstHitAt    time.Time // Audio end stamp of the earliest hit window (processing time when the source gave none)
+	LastHitAt     time.Time // Audio end stamp of the latest hit window (processing time when the source gave none)
 }
 
+// recordHit folds one hit into the contribution. Times are folded with min/max
+// rather than first write wins, because two models' windows can arrive out of
+// audio order. A contribution without FirstHitAt has no statistics yet, so they
+// start from this hit.
+func (c *ModelContribution) recordHit(confidence float64, at time.Time) {
+	c.HitCount++
+	c.MaxConfidence = max(c.MaxConfidence, confidence)
+	if c.FirstHitAt.IsZero() {
+		c.MinConfidence = confidence
+		c.ConfidenceSum = confidence
+		c.FirstHitAt = at
+		c.LastHitAt = at
+		return
+	}
+	c.MinConfidence = min(c.MinConfidence, confidence)
+	c.ConfidenceSum += confidence
+	if at.Before(c.FirstHitAt) {
+		c.FirstHitAt = at
+	}
+	if at.After(c.LastHitAt) {
+		c.LastHitAt = at
+	}
+}
+
+// PendingDetection struct represents a single detection held in memory,
+// including its last updated timestamp and a deadline for flushing it to the worker queue.
 type PendingDetection struct {
 	Detection       Detections // The detection data (from the best-confidence model)
 	Confidence      float64    // Best confidence seen across all models
@@ -506,7 +580,10 @@ func (p *Processor) initDynamicThresholds(settings *conf.Settings) {
 // New creates a new Processor with the given dependencies.
 // The parentLog parameter should be the analysis package logger, which will be used to create
 // a child logger with ".processor" suffix for hierarchical logging (e.g., "analysis.processor").
-func New(settings *conf.Settings, ds datastore.Interface, bn *classifier.Orchestrator, obsMetrics *observability.Metrics, birdImageCache *imageprovider.BirdImageCache, parentLog logger.Logger) *Processor {
+// repo is the detection repository every save goes through; it is required and has no
+// default, because the bridge over ds would store a v2 database's detections with the
+// repeated-DST-hour ambiguity of wall-clock strings.
+func New(settings *conf.Settings, ds datastore.Interface, repo datastore.DetectionRepository, bn *classifier.Orchestrator, obsMetrics *observability.Metrics, birdImageCache *imageprovider.BirdImageCache, parentLog logger.Logger) *Processor {
 	// Create child logger from parent for hierarchical logging
 	var procLog logger.Logger
 	if parentLog != nil {
@@ -519,7 +596,7 @@ func New(settings *conf.Settings, ds datastore.Interface, bn *classifier.Orchest
 	p := &Processor{
 		Settings:       settings,
 		Ds:             ds,
-		Repo:           datastore.NewDetectionRepository(ds, nil), // Bridge to new domain model
+		Repo:           repo,
 		Bn:             bn,
 		log:            procLog,
 		BirdImageCache: birdImageCache,
@@ -755,100 +832,102 @@ func (p *Processor) processDetections(item classifier.Results) {
 		p.pipelineStats.RecordInference(item.Source.ID, item.ModelID, len(item.Results), len(detectionResults), maxConf, threshold)
 	}
 
+	// Every result of this chunk shares one window, so one hit stamp serves them all.
+	hitAt, _ := audioEndOrNow(&item)
+
 	for i := range detectionResults {
-		det := detectionResults[i]
-		commonName := strings.ToLower(det.Result.Species.CommonName)
-		confidence := det.Result.Confidence
-
-		// Lock the mutex to ensure thread-safe access to shared resources
-		p.pendingMutex.Lock()
-
-		now := time.Now()
-		mapKey := pendingKeyForDetection(item.Source.ID, &det)
-
-		if existing, exists := p.pendingDetections[mapKey]; exists {
-			// Update the existing detection (may be from same or different model)
-			oldConfidence := existing.Confidence
-			existing.LastUpdated = now
-			existing.AudioCapturedAt = item.AudioCapturedAt
-			if confidence > existing.Confidence {
-				existing.Detection = det
-				existing.Confidence = confidence
-				existing.BestModelID = item.ModelID
-				existing.Source = item.Source.ID
-				GetLogger().Debug("Updated pending detection with higher confidence",
-					logger.String("species", commonName),
-					logger.String("model_id", item.ModelID),
-					logger.Float64("old_confidence", oldConfidence),
-					logger.Float64("new_confidence", confidence),
-					logger.Int("count", existing.Count+1),
-					logger.String("operation", "update_pending_detection"))
-			}
-			existing.Count++
-
-			// Track per-model contribution
-			if existing.ModelContributions == nil {
-				existing.ModelContributions = make(map[string]ModelContribution, 1)
-			}
-			contrib := existing.ModelContributions[item.ModelID]
-			contrib.HitCount++
-			if confidence > contrib.MaxConfidence {
-				contrib.MaxConfidence = confidence
-			}
-			contrib.LastHitAt = now
-			existing.ModelContributions[item.ModelID] = contrib
-
-			p.pendingDetections[mapKey] = existing
-		} else {
-			GetLogger().Info("Created new pending detection",
-				logger.String("species", commonName),
-				logger.Float64("confidence", confidence),
-				logger.String("source", p.getDisplayNameForSource(item.Source.ID)),
-				logger.String("model_id", item.ModelID),
-				logger.Time("flush_deadline", now.Add(detectionWindow)),
-				logger.String("operation", "create_pending_detection"))
-			p.pendingDetections[mapKey] = PendingDetection{
-				Detection:       det,
-				Confidence:      confidence,
-				Source:          item.Source.ID,
-				BestModelID:     item.ModelID,
-				FirstDetected:   item.StartTime,
-				CreatedAt:       now,
-				AudioCapturedAt: item.AudioCapturedAt,
-				LastUpdated:     item.StartTime,
-				// FlushDeadline is relative to NOW (not startTime) to ensure it's always in the future.
-				// startTime is backdated for audio extraction, but FlushDeadline needs to be a future deadline.
-				FlushDeadline: now.Add(detectionWindow),
-				Count:         1,
-				ModelContributions: map[string]ModelContribution{
-					item.ModelID: {
-						HitCount:      1,
-						MaxConfidence: confidence,
-						LastHitAt:     now,
-					},
-				},
-			}
-		}
-
-		// Apply extended capture if species qualifies
-		if p.isExtendedCaptureSpecies(det.Result.Species.ScientificName) {
-			p.applyExtendedCapture(mapKey, now, detectionWindow)
-		}
-
-		// Note: the dynamic-threshold expiry timer is renewed only from approved,
-		// filter-passing detections above Trigger in LearnFromApprovedDetection
-		// (via processApprovedDetection). Renewing it here from pending detections
-		// above the model base let sub-trigger noise sustain a lowered gate
-		// indefinitely (#4194), so no renewal happens on the pending path.
-
-		// Unlock the mutex to allow other goroutines to access shared resources
-		p.pendingMutex.Unlock()
+		p.mergePendingHit(&item, &detectionResults[i], hitAt, detectionWindow)
 	}
 
 	// Broadcast updated pending detections snapshot for "currently hearing" UI.
 	// This runs after all new detections are incorporated into pendingDetections.
 	snapshot := p.SnapshotVisiblePending()
 	p.broadcastPendingSnapshot(snapshot)
+}
+
+// mergePendingHit folds one detection of the chunk item into pendingDetections: it
+// updates the pending entry for the detection's source and species (which another
+// model may have created) or creates one, counts the hit, records it in the model's
+// contribution statistics stamped with hitAt, and applies extended capture when the
+// species qualifies. It takes and releases pendingMutex itself; the caller must not
+// hold it.
+func (p *Processor) mergePendingHit(item *classifier.Results, det *Detections, hitAt time.Time, detectionWindow time.Duration) {
+	commonName := strings.ToLower(det.Result.Species.CommonName)
+	confidence := det.Result.Confidence
+
+	// Lock the mutex to ensure thread-safe access to shared resources
+	p.pendingMutex.Lock()
+	defer p.pendingMutex.Unlock()
+
+	now := time.Now()
+	mapKey := pendingKeyForDetection(item.Source.ID, det)
+
+	if existing, exists := p.pendingDetections[mapKey]; exists {
+		// Update the existing detection (may be from same or different model)
+		oldConfidence := existing.Confidence
+		existing.LastUpdated = now
+		existing.AudioCapturedAt = item.AudioCapturedAt
+		if confidence > existing.Confidence {
+			existing.Detection = *det
+			existing.Confidence = confidence
+			existing.BestModelID = item.ModelID
+			existing.Source = item.Source.ID
+			GetLogger().Debug("Updated pending detection with higher confidence",
+				logger.String("species", commonName),
+				logger.String("model_id", item.ModelID),
+				logger.Float64("old_confidence", oldConfidence),
+				logger.Float64("new_confidence", confidence),
+				logger.Int("count", existing.Count+1),
+				logger.String("operation", "update_pending_detection"))
+		}
+		existing.Count++
+
+		// Track per-model contribution
+		if existing.ModelContributions == nil {
+			existing.ModelContributions = make(map[string]ModelContribution, 1)
+		}
+		contrib := existing.ModelContributions[item.ModelID]
+		contrib.recordHit(confidence, hitAt)
+		existing.ModelContributions[item.ModelID] = contrib
+
+		p.pendingDetections[mapKey] = existing
+	} else {
+		GetLogger().Info("Created new pending detection",
+			logger.String("species", commonName),
+			logger.Float64("confidence", confidence),
+			logger.String("source", p.getDisplayNameForSource(item.Source.ID)),
+			logger.String("model_id", item.ModelID),
+			logger.Time("flush_deadline", now.Add(detectionWindow)),
+			logger.String("operation", "create_pending_detection"))
+		var contrib ModelContribution
+		contrib.recordHit(confidence, hitAt)
+		p.pendingDetections[mapKey] = PendingDetection{
+			Detection:       *det,
+			Confidence:      confidence,
+			Source:          item.Source.ID,
+			BestModelID:     item.ModelID,
+			FirstDetected:   item.StartTime,
+			CreatedAt:       now,
+			AudioCapturedAt: item.AudioCapturedAt,
+			LastUpdated:     item.StartTime,
+			// FlushDeadline is relative to NOW (not startTime) to ensure it's always in the future.
+			// startTime is backdated for audio extraction, but FlushDeadline needs to be a future deadline.
+			FlushDeadline:      now.Add(detectionWindow),
+			Count:              1,
+			ModelContributions: map[string]ModelContribution{item.ModelID: contrib},
+		}
+	}
+
+	// Apply extended capture if species qualifies
+	if p.isExtendedCaptureSpecies(det.Result.Species.ScientificName) {
+		p.applyExtendedCapture(mapKey, now, detectionWindow)
+	}
+
+	// Note: the dynamic-threshold expiry timer is renewed only from approved,
+	// filter-passing detections above Trigger in LearnFromApprovedDetection
+	// (via processApprovedDetection). Renewing it here from pending detections
+	// above the model base let sub-trigger noise sustain a lowered gate
+	// indefinitely (#4194), so no renewal happens on the pending path.
 }
 
 // processResults processes the results from the BirdNET prediction and returns a list of detections.
@@ -1330,21 +1409,12 @@ func (p *Processor) resolveAudioSource(source datastore.AudioSource) detection.A
 
 	// Try to get additional details from registry
 	// Use same lookup order as NewWithSpeciesInfo: connection string first, then ID
-	registry := p.Registry()
-	if registry != nil {
-		if existingSource, exists := registry.GetByConnection(source.ID); exists {
-			audioSource.ID = existingSource.ID
-			audioSource.SafeString = existingSource.SafeString
-			audioSource.DisplayName = existingSource.DisplayName
-			audioSource.Type = detection.DetermineSourceType(existingSource.SafeString)
-			audioSource.SampleRate = existingSource.SampleRate
-		} else if existingSource, exists := registry.Get(source.ID); exists {
-			audioSource.ID = existingSource.ID
-			audioSource.SafeString = existingSource.SafeString
-			audioSource.DisplayName = existingSource.DisplayName
-			audioSource.Type = detection.DetermineSourceType(existingSource.SafeString)
-			audioSource.SampleRate = existingSource.SampleRate
-		}
+	if existingSource, exists := p.registeredSource(source.ID); exists {
+		audioSource.ID = existingSource.ID
+		audioSource.SafeString = existingSource.SafeString
+		audioSource.DisplayName = existingSource.DisplayName
+		audioSource.Type = detection.DetermineSourceType(existingSource.SafeString)
+		audioSource.SampleRate = existingSource.SampleRate
 	}
 
 	if audioSource.SampleRate <= 0 && p.BufferMgr != nil {
@@ -1465,9 +1535,10 @@ func (p *Processor) handleHumanDetection(settings *conf.Settings, item classifie
 		// clip. Above the confirmation overlap a lone hit is held (see
 		// recordLabelHit) and counts only when a second hit confirms it.
 		end, _ := audioEndOrNow(&item)
-		hit := heldLabelHit{at: end, confidence: result.Confidence, modelID: item.ModelID}
+		hit := labelHumanHit(end, item.ModelID, result.Confidence,
+			privacyrollup.ThresholdMilli(float64(settings.Realtime.PrivacyFilter.Confidence)))
 		d := p.recordLabelHit(settings, item.Source.ID, hit)
-		p.logLabelHitDecision(settings, item.Source.ID, &hit, &d)
+		p.reportHitDecision(settings, item.Source.ID, &hit, &d)
 	}
 }
 
@@ -1632,8 +1703,9 @@ func (p *Processor) buildClipPath(settings *conf.Settings, scientificName string
 // latest speech hit in it is at or after the saved clip's begin less
 // privacyClipGuard. A discard logs the model and score of that hit and, with
 // privacyfilter.debug on, a summary of the detectors that counted hits
-// reaching the clip (priv.contributions); the counts are lower bounds once the
-// attribution list is full (humanHitMaxPerSource).
+// reaching the clip (priv.contributions, which is listed whenever the latest hit
+// reaches the clip); the counts are lower bounds once the attribution list has
+// dropped a reaching hit at its cap (priv.hitCountsLowerBound).
 func (p *Processor) shouldDiscardDetection(item *PendingDetection, settings *conf.Settings, required minDetectionRequirement, priv *privacyCheck) (shouldDiscard bool, reason string) {
 	// Check minimum detection count
 	if item.Count < required.count {
@@ -1670,7 +1742,7 @@ func (p *Processor) shouldDiscardDetection(item *PendingDetection, settings *con
 			if settings.Realtime.PrivacyFilter.Debug {
 				// With privacyfilter.debug on, say who decided: the detectors that
 				// counted hits reaching the saved clip, with hit counts and best
-				// scores (lower bounds once the attribution list is full), next to
+				// scores (lower bounds when priv.hitCountsLowerBound is set), next to
 				// the detection that was dropped.
 				GetLogger().Info("privacy filter dropped detection",
 					logger.String("species", item.Detection.Result.Species.CommonName),
@@ -1696,7 +1768,7 @@ func (p *Processor) shouldDiscardDetection(item *PendingDetection, settings *con
 				}
 				p.Metrics.PrivacyFilter.RecordDiscard(trigger)
 			}
-			return true, "privacy filter"
+			return true, reasonPrivacyFilter
 		}
 	}
 
@@ -1767,7 +1839,9 @@ func (p *Processor) recordUnscannedSave(settings *conf.Settings, item *PendingDe
 	}
 }
 
-// processApprovedDetection handles an approved detection by sending it to the worker queue
+// processApprovedDetection handles an approved detection by sending it to the worker queue.
+// Jobs whose action is the database save are queued without the PCM audio, since
+// they can wait out a retry window and read nothing from the payload.
 //
 // settings is the snapshot the privacy check used for this detection, so the saved
 // clip is built from the same configuration that was checked.
@@ -1802,13 +1876,17 @@ func (p *Processor) processApprovedDetection(item *PendingDetection, speciesName
 				Model:         classifier.DetectionModelInfoForID(modelID),
 				HitCount:      contrib.HitCount,
 				MaxConfidence: contrib.MaxConfidence,
+				FirstHitAt:    contrib.FirstHitAt,
+				LastHitAt:     contrib.LastHitAt,
+				MinConfidence: contrib.MinConfidence,
+				ConfidenceSum: contrib.ConfidenceSum,
 			}
 		}
 	}
 
 	actionList := p.getActionsForItem(&item.Detection, settings)
 	for _, action := range actionList {
-		task := &Task{Type: TaskTypeAction, Detection: item.Detection, Action: action}
+		task := &Task{Type: TaskTypeAction, Detection: taskDetectionFor(&item.Detection, action), Action: action}
 		if err := p.EnqueueTask(task); err != nil {
 			// Check error message instead of using errors.Is to avoid import cycle
 			if err.Error() == "worker queue is full" {
@@ -1935,6 +2013,10 @@ func (p *Processor) flushPendingDetections() (pendingCount, flushedCount int) {
 
 	var terminalNotifs []SSEPendingDetection
 	var broadcastSnapshot []SSEPendingDetection
+	// Privacy rollup events, handed off after pendingMutex is released.
+	var rollupEvents []sourcedEvent
+	// Privacy filter discard records, handed off after pendingMutex is released.
+	var discardRecords []privacyrollup.Discard
 
 	p.pendingMutex.Lock()
 
@@ -1973,6 +2055,10 @@ func (p *Processor) flushPendingDetections() (pendingCount, flushedCount int) {
 				logger.Int("model_count", len(item.ModelContributions)),
 				logger.String("reason", reason),
 				logger.String("operation", "discard_detection"))
+			if reason == reasonPrivacyFilter && p.privacyRollup != nil {
+				rollupEvents = append(rollupEvents, discardEvent(item.Source, &priv.hit))
+				discardRecords = append(discardRecords, privacyDiscard(settings, &item, &priv, now))
+			}
 			delete(p.pendingDetections, mapKey)
 
 			if item.Count >= visThresholds.getThreshold(item.BestModelID) {
@@ -1989,6 +2075,9 @@ func (p *Processor) flushPendingDetections() (pendingCount, flushedCount int) {
 			continue
 		case coverageTimedOut:
 			p.recordUnscannedSave(settings, &item, priv.clip, speciesName)
+			if p.privacyRollup != nil {
+				rollupEvents = append(rollupEvents, unscannedSaveEvent(item.Source, &priv))
+			}
 		case coverageKeep:
 		}
 
@@ -2027,6 +2116,9 @@ func (p *Processor) flushPendingDetections() (pendingCount, flushedCount int) {
 	}
 
 	p.pendingMutex.Unlock()
+
+	p.recordPrivacyEvents(settings, rollupEvents...)
+	p.recordPrivacyDiscards(discardRecords)
 
 	if broadcastSnapshot != nil {
 		p.broadcastPendingSnapshot(broadcastSnapshot)
@@ -2344,9 +2436,14 @@ func (p *Processor) getDefaultActions(det *Detections, settings *conf.Settings) 
 	//    realtime.mqtt.retrysettings, which a step inside the composite cannot have.
 	//    The job starts after the save, so it still reads the database ID.
 	// 3. SSEAction broadcasts inline.
-	// The composite itself must never be retried: a retry would run DatabaseAction
-	// again and store a duplicate row. Without a database there is no ID to wait
-	// for, so SSE and MQTT are queued as independent actions.
+	// The database step's event-tracker verdict is the detection's only one: a
+	// detection it skips ends the composite, and MQTT and SSE inside it do not ask
+	// their own limiters, so both announce exactly the rows that were stored.
+	// The composite is retried only while its database step reports a save that
+	// stored nothing (DatabaseAction.retryPending), so a retry cannot store a
+	// second row; MQTT and SSE run once, after the save that lands. A failure whose
+	// commit outcome is unknown ends the job. Without a database there is no ID to
+	// wait for, so SSE and MQTT are queued as independent actions.
 	//
 	// This ensures:
 	// - Database save completes before downstream actions
@@ -2365,6 +2462,7 @@ func (p *Processor) getDefaultActions(det *Detections, settings *conf.Settings) 
 	if databaseAction != nil {
 		sequentialActions := []Action{databaseAction}
 		if mqttAction != nil {
+			mqttAction.gatedByDatabase = true
 			sequentialActions = append(sequentialActions, &enqueueAction{
 				action: mqttAction,
 				// No PCM data: a retrying MQTT job must not pin the audio.
@@ -2373,6 +2471,7 @@ func (p *Processor) getDefaultActions(det *Detections, settings *conf.Settings) 
 			})
 		}
 		if sseAction != nil {
+			sseAction.gatedByDatabase = true
 			sequentialActions = append(sequentialActions, sseAction)
 		}
 
@@ -2381,6 +2480,7 @@ func (p *Processor) getDefaultActions(det *Detections, settings *conf.Settings) 
 				Actions:       sequentialActions,
 				Description:   "Database save, MQTT enqueue, and SSE broadcast (sequential)",
 				CorrelationID: det.CorrelationID,
+				RetryConfig:   databaseAction.saveRetryConfig(),
 			})
 		} else {
 			actions = append(actions, databaseAction)
@@ -2763,6 +2863,37 @@ func (p *Processor) Shutdown() error {
 	return p.ShutdownWithContext(ctx)
 }
 
+// cancelThresholdLifecycle cancels the threshold persistence and cleanup
+// goroutines. It reads the cancel func under thresholdsMutex; when the mutex is
+// not free at once it waits for it in a goroutine at most until ctx ends, and
+// that goroutine still cancels once the mutex is free. cancel() is idempotent.
+func (p *Processor) cancelThresholdLifecycle(ctx context.Context) {
+	if p.thresholdsMutex.TryRLock() {
+		cancel := p.thresholdsCancel
+		p.thresholdsMutex.RUnlock()
+		if cancel != nil {
+			cancel()
+		}
+		return
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		p.thresholdsMutex.RLock()
+		cancel := p.thresholdsCancel
+		p.thresholdsMutex.RUnlock()
+		if cancel != nil {
+			cancel()
+		}
+	}()
+	select {
+	case <-done:
+	case <-ctx.Done():
+		GetLogger().Warn("Context expired waiting to stop dynamic threshold goroutines during shutdown",
+			logger.String("operation", "shutdown_cancel_thresholds"))
+	}
+}
+
 // ShutdownWithContext gracefully stops all processor components, respecting
 // the provided context deadline for all internal waits.
 func (p *Processor) ShutdownWithContext(ctx context.Context) error {
@@ -2773,15 +2904,11 @@ func (p *Processor) ShutdownWithContext(ctx context.Context) error {
 	}
 	p.discoveryDebounceMu.Unlock()
 
-	// Stop threshold persistence and cleanup goroutines first. Snapshot the cancel func
-	// under thresholdsMutex so this never races with StopDynamicThresholds rewriting the
-	// field when the feature is toggled off at runtime (see #1025). cancel() is idempotent.
-	p.thresholdsMutex.RLock()
-	thresholdsCancel := p.thresholdsCancel
-	p.thresholdsMutex.RUnlock()
-	if thresholdsCancel != nil {
-		thresholdsCancel()
-	}
+	// Stop threshold persistence and cleanup goroutines first. The cancel func is
+	// read under thresholdsMutex so this never races with StopDynamicThresholds
+	// rewriting the field when the feature is toggled off at runtime (see #1025);
+	// the wait for the mutex is bounded by ctx.
+	p.cancelThresholdLifecycle(ctx)
 
 	// Cancel flusher goroutine
 	if p.flusherCancel != nil {
@@ -2793,11 +2920,13 @@ func (p *Processor) ShutdownWithContext(ctx context.Context) error {
 		p.pipelineStats.Stop()
 	}
 
-	// Flush dynamic thresholds using the provided context deadline
+	// Flush dynamic thresholds using the provided context deadline. The threshold
+	// lifecycle context was cancelled above, so the flush gets the shutdown context:
+	// the connectivity retry keeps working and stops at the shutdown deadline.
 	if p.currentSettings().Realtime.DynamicThreshold.Enabled {
 		done := make(chan error, 1)
 		go func() {
-			done <- p.FlushDynamicThresholds()
+			done <- p.FlushDynamicThresholds(ctx)
 		}()
 
 		select {

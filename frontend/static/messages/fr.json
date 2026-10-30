@@ -435,6 +435,7 @@
         "extendedCaptureRestartRequired": "Paramètres de capture étendue modifiés. Redémarrage requis.",
         "equalizerUpdateFailed": "Échec de la mise à jour des paramètres de l'égaliseur audio",
         "equalizerUpdated": "Paramètres de l'égaliseur audio mis à jour",
+        "equalizerFiltersSkipped": "Paramètres de l'égaliseur audio enregistrés, mais certains filtres sont ignorés sur {count, plural, one {la source} other {les sources}} {sources} : un filtre doit être valide à la fréquence d'échantillonnage de la source, et sa fréquence doit être inférieure à la moitié de celle-ci.",
         "savedSuccessfully": "Paramètres enregistrés avec succès",
         "saveFailed": "Échec de l'enregistrement des paramètres"
       },
@@ -448,7 +449,19 @@
         "completedTitle": "Migration de la base de données terminée",
         "completedMessage": "Migration terminée. Veuillez redémarrer BirdNET-Go pour basculer vers la nouvelle base de données.",
         "errorTitle": "Erreur de migration de la base de données",
-        "errorMessage": "Migration mise en pause suite à des erreurs. Vérifiez les journaux et réessayez."
+        "errorMessage": "Migration mise en pause suite à des erreurs. Vérifiez les journaux et réessayez.",
+        "legacyNotStartedTitle": "Mise à niveau de la base de données requise",
+        "legacyNotStartedMessage": "Cette installation utilise encore l'ancien format de base de données, qui cessera de fonctionner dans une prochaine version. Ouvrez Système > Base de données pour lancer la migration.",
+        "legacyInProgressTitle": "Migration de la base de données en cours",
+        "legacyInProgressMessage": "La migration vers le nouveau format de base de données est en cours. Laissez BirdNET-Go en marche jusqu'à la fin ; l'ancien format cessera de fonctionner dans une prochaine version.",
+        "legacyNeedsAttentionTitle": "La migration de la base de données demande votre attention",
+        "legacyNeedsAttentionMessage": "La migration vers le nouveau format de base de données est en pause ou a échoué. Ouvrez Système > Base de données pour la reprendre ou la relancer ; l'ancien format cessera de fonctionner dans une prochaine version.",
+        "legacyRestartRequiredTitle": "Redémarrez pour terminer la migration de la base de données",
+        "legacyRestartRequiredMessage": "La migration est terminée. Redémarrez BirdNET-Go pour basculer vers la nouvelle base de données. Si ce message persiste après le redémarrage, consultez le journal pour y trouver des erreurs de base de données."
+      },
+      "database": {
+        "serverAttentionTitle": "Le serveur de base de données demande votre attention",
+        "serverAttentionMessage": "Le serveur MySQL ou MariaDB n'est pas une version prise en charge, ou la base de données n'utilise pas le jeu de caractères utf8mb4. Ouvrez Système > Santé pour plus de détails."
       },
       "cleanup": {
         "completeTitle": "Nettoyage de l'ancienne base de données terminé",
@@ -838,6 +851,9 @@
       "loadFailedAction": "Voir l'état des Modèles IA",
       "failingTitle": "{count, plural, one {Un modèle échoue à chaque analyse} other {# modèles échouent à chaque analyse}}",
       "failingMessage": "{count, plural, one {{models} est chargé, mais chaque analyse échoue, il ne détecte donc rien.} other {{models} sont chargés, mais chaque analyse échoue, ils ne détectent donc rien.}} La page Modèles IA indique le backend et l'erreur."
+    },
+    "legacyDatabase": {
+      "action": "Ouvrir les paramètres de la base de données"
     },
     "banner": {
       "title": "Titre",
@@ -1764,6 +1780,12 @@
             "sqlite_integrity": {
               "name": "Intégrité de la base de données"
             },
+            "mysql_server_version": {
+              "name": "Version du serveur de base de données"
+            },
+            "mysql_charset": {
+              "name": "Jeu de caractères de la base de données"
+            },
             "mysql_table_health": {
               "name": "Santé des tables"
             },
@@ -2380,6 +2402,7 @@
     "errors": {
       "loadFailed": "Échec du chargement des paramètres",
       "saveFailed": "Échec de l'enregistrement des paramètres",
+      "changedElsewhere": "Les paramètres ont été modifiés ailleurs. Vérifiez-les et enregistrez à nouveau.",
       "databaseStatsFailed": "Échec du chargement des statistiques de la base de données",
       "csvDownloadFailed": "Échec du téléchargement du CSV"
     },
@@ -4317,7 +4340,6 @@
     },
     "species": {
       "pageLabel": "Paramètres des espèces",
-      "saveError": "Échec de l'enregistrement de la configuration pour \"{species}\". Veuillez réessayer.",
       "configUpdated": "Configuration de \"{species}\" mise à jour",
       "configAdded": "Configuration de \"{species}\" ajoutée",
       "duplicateConfigError": "L'espèce \"{species}\" a déjà une configuration. Veuillez choisir un autre nom.",

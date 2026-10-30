@@ -435,6 +435,7 @@
         "extendedCaptureRestartRequired": "Extended capture settings changed. Restart required.",
         "equalizerUpdateFailed": "Failed to update audio equalizer settings",
         "equalizerUpdated": "Audio equalizer settings updated",
+        "equalizerFiltersSkipped": "Audio equalizer settings saved, but some filters are skipped on {count, plural, one {source} other {sources}} {sources}: a filter must be valid at the source sample rate, with its frequency below half of it.",
         "savedSuccessfully": "Settings saved successfully",
         "saveFailed": "Failed to save settings"
       },
@@ -448,7 +449,19 @@
         "completedTitle": "Database Migration Completed",
         "completedMessage": "Migration completed. Please restart BirdNET-Go to switch to the new database.",
         "errorTitle": "Database Migration Error",
-        "errorMessage": "Migration paused due to errors. Check logs and try resuming."
+        "errorMessage": "Migration paused due to errors. Check logs and try resuming.",
+        "legacyNotStartedTitle": "Database upgrade required",
+        "legacyNotStartedMessage": "This installation still uses the old database format, which will stop working in a future release. Open System > Database to run the migration.",
+        "legacyInProgressTitle": "Database migration in progress",
+        "legacyInProgressMessage": "The migration to the new database format is running. Keep BirdNET-Go running until it finishes; the old format will stop working in a future release.",
+        "legacyNeedsAttentionTitle": "Database migration needs attention",
+        "legacyNeedsAttentionMessage": "The migration to the new database format is paused or has failed. Open System > Database to resume or retry it; the old format will stop working in a future release.",
+        "legacyRestartRequiredTitle": "Restart to finish the database migration",
+        "legacyRestartRequiredMessage": "The migration has finished. Restart BirdNET-Go to switch to the new database. If this message stays after a restart, check the log for database errors."
+      },
+      "database": {
+        "serverAttentionTitle": "Database server needs attention",
+        "serverAttentionMessage": "The MySQL or MariaDB server is not a supported release, or the database does not use the utf8mb4 character set. Open System > Health for details."
       },
       "cleanup": {
         "completeTitle": "Legacy Database Cleanup Complete",
@@ -838,6 +851,9 @@
       "loadFailedAction": "View AI Models status",
       "failingTitle": "{count, plural, one {A model fails every analysis} other {# models fail every analysis}}",
       "failingMessage": "{count, plural, one {{models} is loaded, but every analysis fails, so it detects nothing.} other {{models} are loaded, but every analysis fails, so they detect nothing.}} The AI Models page shows the backend and the error."
+    },
+    "legacyDatabase": {
+      "action": "Open database settings"
     },
     "banner": {
       "title": "Title",
@@ -1764,6 +1780,12 @@
             "sqlite_integrity": {
               "name": "Database Integrity"
             },
+            "mysql_server_version": {
+              "name": "Database Server Version"
+            },
+            "mysql_charset": {
+              "name": "Database Character Set"
+            },
             "mysql_table_health": {
               "name": "Table Health"
             },
@@ -2380,6 +2402,7 @@
     "errors": {
       "loadFailed": "Failed to load settings",
       "saveFailed": "Failed to save settings",
+      "changedElsewhere": "Settings were changed elsewhere. Review them and save again.",
       "databaseStatsFailed": "Failed to load database statistics",
       "csvDownloadFailed": "Failed to download CSV"
     },
@@ -4317,7 +4340,6 @@
     },
     "species": {
       "pageLabel": "Species settings",
-      "saveError": "Failed to save configuration for \"{species}\". Please try again.",
       "configUpdated": "Updated configuration for \"{species}\"",
       "configAdded": "Added configuration for \"{species}\"",
       "duplicateConfigError": "Species \"{species}\" already has a configuration. Please choose a different name.",

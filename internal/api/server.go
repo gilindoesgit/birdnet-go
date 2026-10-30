@@ -60,6 +60,7 @@ type Server struct {
 
 	// Dependencies
 	dataStore      datastore.Interface
+	detectionRepo  datastore.DetectionRepository
 	v2Manager      datastoreV2.Manager
 	birdImageCache *imageprovider.BirdImageCache
 	sunCalc        *suncalc.SunCalc
@@ -101,7 +102,7 @@ type Server struct {
 }
 
 // currentSettings returns the latest *conf.Settings snapshot published via
-// conf.StoreSettings, or the server's constructor-provided pointer when no
+// conf.UpdateSettings, or the server's constructor-provided pointer when no
 // snapshot has been published yet (test harnesses that skip the global
 // publish, or early startup before the first Load). Routing the hot-path
 // middleware through this helper keeps the basepath resolution race-free
@@ -192,6 +193,14 @@ type ServerOption func(*Server)
 func WithDataStore(ds datastore.Interface) ServerOption {
 	return func(s *Server) {
 		s.dataStore = ds
+	}
+}
+
+// WithDetectionRepository sets the detection repository the API v2 controller
+// uses instead of its default bridge over the datastore.
+func WithDetectionRepository(repo datastore.DetectionRepository) ServerOption {
+	return func(s *Server) {
+		s.detectionRepo = repo
 	}
 }
 
@@ -369,7 +378,7 @@ func (s *Server) setupMiddleware() {
 	s.echo.Pre(func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
 			// Read the current *conf.Settings through the atomic pointer so a
-			// settings hot-reload (CoW publish via conf.StoreSettings) takes
+			// settings hot-reload (CoW publish via conf.UpdateSettings) takes
 			// effect for the next request without restart, and so readers
 			// never observe a torn view of the basepath field. Fall back to
 			// the constructor-provided pointer if no snapshot has been
@@ -516,6 +525,9 @@ func (s *Server) setupRoutes() error {
 		apiv2.WithV2Manager(s.v2Manager),
 		apiv2.WithMetricsStore(observability.NewMemoryStore(apiv2.MetricsHistoryMaxPoints)),
 		apiv2.WithAudioEngine(s.engine),
+	}
+	if s.detectionRepo != nil {
+		v2Opts = append(v2Opts, apiv2.WithDetectionRepository(s.detectionRepo))
 	}
 	if s.modelManager != nil {
 		v2Opts = append(v2Opts, apiv2.WithModelManager(s.modelManager))

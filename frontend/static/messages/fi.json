@@ -435,6 +435,7 @@
         "extendedCaptureRestartRequired": "Laajennetun tallennuksen asetukset muuttuneet. Uudelleenkäynnistys vaaditaan.",
         "equalizerUpdateFailed": "Äänen taajuuskorjaimen asetusten päivitys epäonnistui",
         "equalizerUpdated": "Äänen taajuuskorjaimen asetukset päivitetty",
+        "equalizerFiltersSkipped": "Äänen taajuuskorjaimen asetukset tallennettu, mutta joitakin suodattimia ohitetaan {count, plural, one {lähteellä} other {lähteillä}} {sources}: suodattimen on oltava kelvollinen lähteen näytteenottotaajuudella, ja sen taajuuden on oltava alle puolet siitä.",
         "savedSuccessfully": "Asetukset tallennettu onnistuneesti",
         "saveFailed": "Asetusten tallennus epäonnistui"
       },
@@ -448,7 +449,19 @@
         "completedTitle": "Tietokannan siirto valmis",
         "completedMessage": "Siirto valmis. Käynnistä BirdNET-Go uudelleen siirtyäksesi uuteen tietokantaan.",
         "errorTitle": "Tietokannan siirtovirhe",
-        "errorMessage": "Siirto keskeytetty virheiden vuoksi. Tarkista lokit ja yritä jatkaa."
+        "errorMessage": "Siirto keskeytetty virheiden vuoksi. Tarkista lokit ja yritä jatkaa.",
+        "legacyNotStartedTitle": "Tietokannan päivitys vaaditaan",
+        "legacyNotStartedMessage": "Tämä asennus käyttää edelleen vanhaa tietokantamuotoa, joka lakkaa toimimasta tulevassa versiossa. Suorita siirto avaamalla Järjestelmä > Tietokanta.",
+        "legacyInProgressTitle": "Tietokannan siirto käynnissä",
+        "legacyInProgressMessage": "Siirto uuteen tietokantamuotoon on käynnissä. Pidä BirdNET-Go käynnissä, kunnes se on valmis; vanha muoto lakkaa toimimasta tulevassa versiossa.",
+        "legacyNeedsAttentionTitle": "Tietokannan siirto vaatii huomiota",
+        "legacyNeedsAttentionMessage": "Siirto uuteen tietokantamuotoon on keskeytetty tai epäonnistunut. Jatka tai yritä uudelleen avaamalla Järjestelmä > Tietokanta; vanha muoto lakkaa toimimasta tulevassa versiossa.",
+        "legacyRestartRequiredTitle": "Käynnistä uudelleen tietokannan siirron viimeistelemiseksi",
+        "legacyRestartRequiredMessage": "Siirto on valmis. Käynnistä BirdNET-Go uudelleen siirtyäksesi uuteen tietokantaan. Jos tämä viesti pysyy uudelleenkäynnistyksen jälkeen, tarkista lokista tietokantavirheet."
+      },
+      "database": {
+        "serverAttentionTitle": "Tietokantapalvelin vaatii huomiota",
+        "serverAttentionMessage": "MySQL- tai MariaDB-palvelimen versio ei ole tuettu, tai tietokanta ei käytä utf8mb4-merkistöä. Katso lisätiedot kohdasta Järjestelmä > Tila."
       },
       "cleanup": {
         "completeTitle": "Vanhan tietokannan siivous valmis",
@@ -838,6 +851,9 @@
       "loadFailedAction": "Näytä Tekoälymallit-tila",
       "failingTitle": "{count, plural, one {Malli epäonnistuu jokaisessa analyysissä} other {# mallia epäonnistuu jokaisessa analyysissä}}",
       "failingMessage": "{count, plural, one {{models} on ladattu, mutta jokainen analyysi epäonnistuu, joten se ei tunnista mitään.} other {{models} on ladattu, mutta jokainen analyysi epäonnistuu, joten ne eivät tunnista mitään.}} Tekoälymallit-sivulla näkyy taustajärjestelmä ja virhe."
+    },
+    "legacyDatabase": {
+      "action": "Avaa tietokanta-asetukset"
     },
     "banner": {
       "title": "Otsikko",
@@ -1764,6 +1780,12 @@
             "sqlite_integrity": {
               "name": "Tietokannan eheys"
             },
+            "mysql_server_version": {
+              "name": "Tietokantapalvelimen versio"
+            },
+            "mysql_charset": {
+              "name": "Tietokannan merkistö"
+            },
             "mysql_table_health": {
               "name": "Taulujen kunto"
             },
@@ -2380,6 +2402,7 @@
     "errors": {
       "loadFailed": "Asetusten lataaminen epäonnistui",
       "saveFailed": "Asetusten tallentaminen epäonnistui",
+      "changedElsewhere": "Asetuksia muutettiin muualla. Tarkista ne ja tallenna uudelleen.",
       "databaseStatsFailed": "Tietokantatilastojen lataaminen epäonnistui",
       "csvDownloadFailed": "CSV-tiedoston lataaminen epäonnistui"
     },
@@ -4317,7 +4340,6 @@
     },
     "species": {
       "pageLabel": "Lajiasetukset",
-      "saveError": "Lajin \"{species}\" asetusten tallennus epäonnistui. Yritä uudelleen.",
       "configUpdated": "Lajin \"{species}\" asetukset päivitetty",
       "configAdded": "Lajin \"{species}\" asetukset lisätty",
       "duplicateConfigError": "Lajilla \"{species}\" on jo asetukset. Valitse toinen nimi.",

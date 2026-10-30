@@ -435,6 +435,7 @@
         "extendedCaptureRestartRequired": "Ajustes de captura extendida cambiados. Se requiere reinicio.",
         "equalizerUpdateFailed": "Error al actualizar los ajustes del ecualizador de audio",
         "equalizerUpdated": "Ajustes del ecualizador de audio actualizados",
+        "equalizerFiltersSkipped": "Ajustes del ecualizador de audio guardados, pero algunos filtros se omiten en {count, plural, one {la fuente} other {las fuentes}} {sources}: un filtro debe ser válido a la frecuencia de muestreo de la fuente, y su frecuencia debe estar por debajo de la mitad de esta.",
         "savedSuccessfully": "Ajustes guardados correctamente",
         "saveFailed": "Error al guardar los ajustes"
       },
@@ -448,7 +449,19 @@
         "completedTitle": "Migración de base de datos completada",
         "completedMessage": "Migración completada. Por favor, reinicie BirdNET-Go para cambiar a la nueva base de datos.",
         "errorTitle": "Error de migración de base de datos",
-        "errorMessage": "Migración pausada por errores. Revise los registros e intente reanudar."
+        "errorMessage": "Migración pausada por errores. Revise los registros e intente reanudar.",
+        "legacyNotStartedTitle": "Se requiere actualizar la base de datos",
+        "legacyNotStartedMessage": "Esta instalación todavía usa el formato antiguo de base de datos, que dejará de funcionar en una versión futura. Abra Sistema > Base de datos para ejecutar la migración.",
+        "legacyInProgressTitle": "Migración de la base de datos en curso",
+        "legacyInProgressMessage": "La migración al nuevo formato de base de datos se está ejecutando. Mantenga BirdNET-Go en funcionamiento hasta que termine; el formato antiguo dejará de funcionar en una versión futura.",
+        "legacyNeedsAttentionTitle": "La migración de la base de datos necesita atención",
+        "legacyNeedsAttentionMessage": "La migración al nuevo formato de base de datos está en pausa o ha fallado. Abra Sistema > Base de datos para reanudarla o reintentarla; el formato antiguo dejará de funcionar en una versión futura.",
+        "legacyRestartRequiredTitle": "Reinicie para terminar la migración de la base de datos",
+        "legacyRestartRequiredMessage": "La migración ha terminado. Reinicie BirdNET-Go para cambiar a la nueva base de datos. Si este mensaje sigue apareciendo tras reiniciar, revise el registro en busca de errores de la base de datos."
+      },
+      "database": {
+        "serverAttentionTitle": "El servidor de base de datos necesita atención",
+        "serverAttentionMessage": "El servidor MySQL o MariaDB no es una versión admitida, o la base de datos no usa el juego de caracteres utf8mb4. Abra Sistema > Salud para ver los detalles."
       },
       "cleanup": {
         "completeTitle": "Limpieza de base de datos antigua completada",
@@ -838,6 +851,9 @@
       "loadFailedAction": "Ver estado de Modelos de IA",
       "failingTitle": "{count, plural, one {Un modelo falla en cada análisis} other {# modelos fallan en cada análisis}}",
       "failingMessage": "{count, plural, one {{models} está cargado, pero cada análisis falla, así que no detecta nada.} other {{models} están cargados, pero cada análisis falla, así que no detectan nada.}} La página Modelos de IA muestra el backend y el error."
+    },
+    "legacyDatabase": {
+      "action": "Abrir configuración de la base de datos"
     },
     "banner": {
       "title": "Título",
@@ -1764,6 +1780,12 @@
             "sqlite_integrity": {
               "name": "Integridad de base de datos"
             },
+            "mysql_server_version": {
+              "name": "Versión del servidor de base de datos"
+            },
+            "mysql_charset": {
+              "name": "Juego de caracteres de la base de datos"
+            },
             "mysql_table_health": {
               "name": "Salud de tablas"
             },
@@ -2380,6 +2402,7 @@
     "errors": {
       "loadFailed": "Error al cargar la configuración",
       "saveFailed": "Error al guardar la configuración",
+      "changedElsewhere": "La configuración se modificó en otro lugar. Revísala y vuelve a guardar.",
       "databaseStatsFailed": "Error al cargar las estadísticas de la base de datos",
       "csvDownloadFailed": "Error al descargar el CSV"
     },
@@ -4317,7 +4340,6 @@
     },
     "species": {
       "pageLabel": "Configuración de especies",
-      "saveError": "Error al guardar la configuración de \"{species}\". Por favor, inténtelo de nuevo.",
       "configUpdated": "Configuración de \"{species}\" actualizada",
       "configAdded": "Configuración de \"{species}\" añadida",
       "duplicateConfigError": "La especie \"{species}\" ya tiene una configuración. Por favor, elija otro nombre.",

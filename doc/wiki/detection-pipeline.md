@@ -201,11 +201,11 @@ A single goroutine reads from `ResultsQueue` and processes each batch of results
 
 ### Cross-Model Detection Consensus
 
-Detections from different models for the **same species on the same source** are merged into a single `PendingDetection`. The key is `sourceID:commonName` (no model ID in the key).
+Detections from different models for the **same species on the same source** are merged into a single `PendingDetection`. The key is `sourceID:scientificName`, with the scientific name lower-cased (no model ID in the key).
 
 Each pending detection tracks:
 
-- `ModelContributions`: a map from model ID to `{HitCount, MaxConfidence, LastHitAt}`
+- `ModelContributions`: a map from model ID to `{HitCount, MaxConfidence, MinConfidence, ConfidenceSum, FirstHitAt, LastHitAt}`
 - `BestModelID`: which model produced the single highest confidence score
 - `FlushDeadline`: when to evaluate the detection for approval
 
@@ -241,7 +241,14 @@ Each `PendingDetection` stores a `ModelContributions` map tracking per-model sta
 | --------------- | ---------------------------------------------------------------- |
 | `HitCount`      | Number of analysis windows where this model detected the species |
 | `MaxConfidence` | Highest single-detection confidence from this model              |
-| `LastHitAt`     | Timestamp of the most recent hit from this model                 |
+| `MinConfidence` | Lowest single-detection confidence from this model               |
+| `ConfidenceSum` | Sum of the confidences of this model's hits (mean = sum / hits)  |
+| `FirstHitAt`    | Audio capture time of the end of this model's first hit window   |
+| `LastHitAt`     | Audio capture time of the end of this model's latest hit window  |
+
+When the audio source supplies no capture time, the hit times use the time of processing instead.
+
+When a detection is approved, these per-model statistics are saved with it in the `DetectionModelContribution` table. `MinConfidence`, `ConfidenceSum`, `FirstHitAt` and `LastHitAt` are stored together or not at all: a contribution that lacks them (for example when two entries of one model are merged and only one of them has them) is stored with NULL in all four.
 
 At flush time, the total hit count is the **sum across all models**. This means:
 
@@ -287,7 +294,7 @@ flowchart LR
     GA --> CMDA[Custom Command]
 ```
 
-**CompositeAction** runs the database save, a step that enqueues the MQTT publish as its own job, and the SSE broadcast, in that order. MQTT is a separate job so that `realtime.mqtt.retrysettings` applies to it, and it still starts after the save so the payload carries the database id; the composite itself is never retried because that would save the detection again. Without a database, SSE and MQTT are queued as independent actions. `SaveAudioAction` is queued as a separate job that runs alongside it, so slow clip encoding never blocks the real-time broadcast. A client can therefore request a clip before its file exists; the media API waits briefly for it and answers 503 with `Retry-After` while the export is still pending.
+**CompositeAction** runs the database save, a step that enqueues the MQTT publish as its own job, and the SSE broadcast, in that order. MQTT is a separate job so that `realtime.mqtt.retrysettings` applies to it, and it still starts after the save so the payload carries the database id; the composite is retried only while the database save has stored nothing. If the database is unreachable (connection refused, host unreachable, a connection that dropped before the commit was sent), the save is retried for about five minutes before the detection is dropped, and MQTT and SSE then run once after the save that lands. Database lock and deadlock errors that happen before the commit are retried the same way. The composite also stays pending while an earlier attempt is still saving or still running the steps after the save, and the next attempt then continues from the stored row instead of saving again. A save that finishes only after the last attempt has ended keeps its row, but MQTT and SSE do not run for it; the log says so. A failure whose commit outcome is unknown, such as a connection lost while the commit was in flight, is logged and not retried, because the row may already be stored. Without a database, SSE and MQTT are queued as independent actions. `SaveAudioAction` is queued as a separate job that runs alongside it, so slow clip encoding never blocks the real-time broadcast. A client can therefore request a clip before its file exists; the media API waits briefly for it and answers 503 with `Retry-After` while the export is still pending.
 
 ### Audio Export
 
@@ -297,7 +304,7 @@ flowchart LR
 
 ### JobQueue
 
-The `JobQueue` is a bounded queue with retry/backoff support. BirdWeather and MQTT actions have configurable retry policies. `SaveAudioAction` for Extended Capture uses exponential backoff (1s to 30s, up to ~20 minutes for long captures).
+The `JobQueue` is a bounded queue with retry/backoff support. BirdWeather and MQTT actions have configurable retry policies, and the database save composite retries for about five minutes while the database is unreachable. `SaveAudioAction` for Extended Capture uses exponential backoff (1s to 30s, up to ~20 minutes for long captures).
 
 ## Complete Data Flow Summary
 

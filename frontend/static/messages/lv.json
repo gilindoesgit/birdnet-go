@@ -435,6 +435,7 @@
         "extendedCaptureRestartRequired": "Paplašinātās ierakstīšanas iestatījumi mainīti. Nepieciešama restartēšana.",
         "equalizerUpdateFailed": "Neizdevās atjaunināt audio ekvalaizera iestatījumus",
         "equalizerUpdated": "Audio ekvalaizera iestatījumi atjaunināti",
+        "equalizerFiltersSkipped": "Audio ekvalaizera iestatījumi saglabāti, bet daži filtri tiek izlaisti {count, plural, zero {avotos} one {avotā} other {avotos}} {sources}: filtram jābūt derīgam pie avota diskretizācijas frekvences, un tā frekvencei jābūt zemākai par tās pusi.",
         "savedSuccessfully": "Iestatījumi veiksmīgi saglabāti",
         "saveFailed": "Neizdevās saglabāt iestatījumus"
       },
@@ -448,7 +449,19 @@
         "completedTitle": "Datubāzes migrācija pabeigta",
         "completedMessage": "Migrācija pabeigta. Lūdzu, restartējiet BirdNET-Go, lai pārslēgtos uz jauno datubāzi.",
         "errorTitle": "Datubāzes migrācijas kļūda",
-        "errorMessage": "Migrācija apturēta kļūdu dēļ. Pārbaudiet žurnālus un mēģiniet atsākt."
+        "errorMessage": "Migrācija apturēta kļūdu dēļ. Pārbaudiet žurnālus un mēģiniet atsākt.",
+        "legacyNotStartedTitle": "Nepieciešams datubāzes jauninājums",
+        "legacyNotStartedMessage": "Šī instalācija joprojām izmanto veco datubāzes formātu, kas kādā nākamajā laidienā pārstās darboties. Atveriet Sistēma > Datubāze, lai palaistu migrāciju.",
+        "legacyInProgressTitle": "Notiek datubāzes migrācija",
+        "legacyInProgressMessage": "Notiek migrācija uz jauno datubāzes formātu. Atstājiet BirdNET-Go darbojamies, līdz tā beidzas; vecais formāts kādā nākamajā laidienā pārstās darboties.",
+        "legacyNeedsAttentionTitle": "Datubāzes migrācijai nepieciešama uzmanība",
+        "legacyNeedsAttentionMessage": "Migrācija uz jauno datubāzes formātu ir apturēta vai neizdevās. Atveriet Sistēma > Datubāze, lai to atsāktu vai mēģinātu vēlreiz; vecais formāts kādā nākamajā laidienā pārstās darboties.",
+        "legacyRestartRequiredTitle": "Restartējiet, lai pabeigtu datubāzes migrāciju",
+        "legacyRestartRequiredMessage": "Migrācija ir pabeigta. Restartējiet BirdNET-Go, lai pārslēgtos uz jauno datubāzi. Ja šis ziņojums paliek arī pēc restartēšanas, pārbaudiet žurnālā datubāzes kļūdas."
+      },
+      "database": {
+        "serverAttentionTitle": "Datubāzes serverim nepieciešama uzmanība",
+        "serverAttentionMessage": "MySQL vai MariaDB servera versija netiek atbalstīta, vai arī datubāze neizmanto rakstzīmju kopu utf8mb4. Sīkāku informāciju skatiet sadaļā Sistēma > Sistēmas veselība."
       },
       "cleanup": {
         "completeTitle": "Mantotās datubāzes tīrīšana pabeigta",
@@ -838,6 +851,9 @@
       "loadFailedAction": "Skatīt MI Modeļi statusu",
       "failingTitle": "{count, plural, zero {# modeļiem neizdodas neviena analīze} one {Modelim neizdodas neviena analīze} other {# modeļiem neizdodas neviena analīze}}",
       "failingMessage": "{count, plural, zero {{models} ir ielādēti, bet katra analīze neizdodas, tāpēc tie neko nenosaka.} one {{models} ir ielādēts, bet katra analīze neizdodas, tāpēc tas neko nenosaka.} other {{models} ir ielādēti, bet katra analīze neizdodas, tāpēc tie neko nenosaka.}} Lapa MI Modeļi parāda aizmugursistēmu un kļūdu."
+    },
+    "legacyDatabase": {
+      "action": "Atvērt datubāzes iestatījumus"
     },
     "banner": {
       "title": "Virsraksts",
@@ -1764,6 +1780,12 @@
             "sqlite_integrity": {
               "name": "Datubāzes integritāte"
             },
+            "mysql_server_version": {
+              "name": "Datubāzes servera versija"
+            },
+            "mysql_charset": {
+              "name": "Datubāzes rakstzīmju kopa"
+            },
             "mysql_table_health": {
               "name": "Tabulu veselība"
             },
@@ -2380,6 +2402,7 @@
     "errors": {
       "loadFailed": "Neizdevās ielādēt iestatījumus",
       "saveFailed": "Neizdevās saglabāt iestatījumus",
+      "changedElsewhere": "Iestatījumi tika mainīti citur. Pārskatiet tos un saglabājiet vēlreiz.",
       "databaseStatsFailed": "Neizdevās ielādēt datubāzes statistiku",
       "csvDownloadFailed": "Neizdevās lejupielādēt CSV"
     },
@@ -4317,7 +4340,6 @@
     },
     "species": {
       "pageLabel": "Sugu iestatījumi",
-      "saveError": "Neizdevās saglabāt konfigurāciju sugai \"{species}\". Lūdzu, mēģiniet vēlreiz.",
       "configUpdated": "Atjaunināta konfigurācija sugai \"{species}\"",
       "configAdded": "Pievienota konfigurācija sugai \"{species}\"",
       "duplicateConfigError": "Sugai \"{species}\" jau ir konfigurācija. Lūdzu, izvēlieties citu nosaukumu.",
