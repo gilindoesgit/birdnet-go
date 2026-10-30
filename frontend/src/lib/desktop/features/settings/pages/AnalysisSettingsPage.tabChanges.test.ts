@@ -88,6 +88,8 @@ vi.mock('$lib/stores/settings', async () => {
     batSettings: derived(mockStore, state => state.formData.bat),
     perchSettings: derived(mockStore, state => state.formData.perch),
     birdNetV3Settings: derived(mockStore, state => state.formData.birdnetv3),
+    rarityFilterSettings: writable(undefined),
+    DEFAULT_RARITY_BANDS: [],
   };
 });
 
