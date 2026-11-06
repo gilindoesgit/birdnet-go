@@ -475,7 +475,7 @@
       },
       "ort": {
         "unavailableTitle": "ONNX Runtime niedostępny",
-        "unavailableMessage": "ONNX Runtime {requiredVersion} jest wymagany dla {modelName}, ale nie został znaleziony. Zobacz przewodnik instalacji: {installGuideURL}"
+        "unavailableMessage": "ONNX Runtime {requiredVersion} lub nowszy jest wymagany dla {modelName}, ale nie został znaleziony. Zobacz przewodnik instalacji: {installGuideURL}"
       },
       "region": {
         "staleTitle": "Region modelu może być nieaktualny",
@@ -1592,6 +1592,8 @@
           "creating": "Tworzenie...",
           "createBackup": "Utwórz kopię zapasową",
           "noBackups": "Brak kopii zapasowych",
+          "loadFailed": "Nie udało się wczytać historii kopii zapasowych",
+          "createFailed": "Nie udało się uruchomić kopii zapasowej",
           "download": "Pobierz",
           "failed": "Niepowodzenie",
           "columns": {
@@ -1619,6 +1621,8 @@
         "starting": "Rozpoczynanie migracji...",
         "status": {
           "idle": "Gotowy do rozpoczęcia",
+          "checking": "Sprawdzanie wymagań",
+          "notReady": "Niegotowe",
           "initializing": "Inicjalizacja",
           "dual_write": "Podwójny zapis aktywny",
           "migrating": "Migrowanie danych podstawowych",
@@ -1650,6 +1654,8 @@
           "recordsLabel": "Rekordy",
           "sizeLabel": "Rozmiar",
           "prerequisitesNotMet": "Wymagania wstępne nie są spełnione - rozwiąż poniższe krytyczne problemy",
+          "prerequisitesUnavailable": "Sprawdzenia przed migracją nie zostały ukończone. Zobacz Sprawdzenia przed migracją poniżej.",
+          "prerequisitesFailedList": "Najpierw rozwiąż te problemy: {checks}",
           "validatingTitle": "Walidacja danych",
           "validatingBody": "Porównywanie {count} starszych rekordów z bazą danych V2...",
           "dirtyRecordsCatchup": "{count} zmienionych rekordów - próba uzgodnienia",
@@ -1751,6 +1757,9 @@
           "warningsCount": "{count} ostrzeżenie/ostrzeżeń",
           "running": "Wykonywanie wstępnych sprawdzeń...",
           "checkingStep": "Krok {current} z {total}",
+          "currentCheck": "Sprawdzanie: {name} ({seconds} s)",
+          "slowHint": "Duże bazy danych mogą potrzebować kilku minut.",
+          "runFailed": "Kontrole przed migracją nie zakończyły się: {error}",
           "passedCount": "{passed}/{total} zaliczonych",
           "criticalCount": "{count} krytycznych",
           "warningCount": "{count} ostrzeżeń",
@@ -5418,7 +5427,8 @@
     },
     "migration": {
       "notConfigured": "Migracja nie jest skonfigurowana",
-      "preFlightFailed": "Wstępne sprawdzenie nie powiodło się",
+      "preFlightFailed": "Kontrola przed migracją nie powiodła się: {check}",
+      "prerequisitesNotReady": "Uruchom kontrole przed migracją i poczekaj na ich pomyślne zakończenie, zanim rozpoczniesz migrację.",
       "invalidBody": "Nieprawidłowa treść żądania",
       "recordCountFailed": "Nie udało się określić łącznej liczby rekordów",
       "startFailed": "Nie udało się rozpocząć migracji",

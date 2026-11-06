@@ -146,10 +146,10 @@ func TestShouldDiscardDetection_RarityReason(t *testing.T) {
 		Species: detection.Species{CommonName: "Rare Bird"},
 	}}}
 
-	discard, reason := p.shouldDiscardDetection(item, p.Settings, minDetectionRequirement{count: 3, rarityApplied: true}, &privacyCheck{})
+	discard, reason := p.shouldDiscardDetection(item, p.Settings, minDetectionRequirement{count: 3, rarityApplied: true}, &privacyCheck{}, nil)
 	assert.True(t, discard)
 	assert.Equal(t, "rarity filter, matched 2/3 times", reason)
 
-	discard, _ = p.shouldDiscardDetection(item, p.Settings, minDetectionRequirement{count: 2, rarityApplied: true}, &privacyCheck{})
+	discard, _ = p.shouldDiscardDetection(item, p.Settings, minDetectionRequirement{count: 2, rarityApplied: true}, &privacyCheck{}, nil)
 	assert.False(t, discard, "a detection that reaches the raised count is kept")
 }

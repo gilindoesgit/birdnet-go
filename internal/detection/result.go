@@ -54,11 +54,11 @@ type Result struct {
 
 	// Runtime-only data (not persisted)
 	Occurrence            float64                       // Probability 0-1 based on location/time/season
-	ModelContributions    map[string]ResultModelContrib // Per-model detection data from cross-model consensus, keyed by model ID
+	ModelContributions    map[string]ResultModelContrib // Per-model data keyed by model ID: the models with hits (cross-model consensus) and the active models without one
 	UltrasonicCV          float64                       // US frame CV value from validation filter (for comment generation)
 	UltrasonicCVThreshold float64                       // CV threshold used by validation filter (for comment generation)
 	// RawLabel is the full un-truncated classifier label (e.g. "power_tool"); runtime-only,
-	// used by the datastore to classify non-bird sound classes correctly.
+	// used by the datastore to classify sound-event classes correctly.
 	RawLabel string
 	// OccurrenceValid is true when Occurrence is a genuine range-filter prediction
 	// rather than the synthetic 0 fallback (no location configured, no range-filter
@@ -82,7 +82,8 @@ func (r *Result) IsSpectrogramOnly() bool {
 //
 // FirstHitAt, LastHitAt, MinConfidence and ConfidenceSum form one unit of extended
 // statistics, present only when HasHitStats reports true; otherwise the datastore
-// stores NULL for all four.
+// stores NULL for all four. A HitCount of 0 marks a model that was active on the
+// source when the detection was approved but recorded no hit.
 type ResultModelContrib struct {
 	Model         ModelInfo
 	HitCount      int
@@ -116,8 +117,11 @@ type AdditionalResult struct {
 	Species    Species
 	Confidence float64
 	// RawLabel is the full un-truncated classifier label (e.g. "power_tool"); runtime-only,
-	// used by the datastore to classify non-bird sound classes correctly.
+	// used by the datastore to classify sound-event classes correctly.
 	RawLabel string
+	// OutOfRange marks an alternate that failed the range filter when the detection
+	// was created; runtime-only, never persisted. The save step drops tagged rows.
+	OutOfRange bool
 }
 
 // Date returns the detection date in YYYY-MM-DD format.
