@@ -936,6 +936,9 @@
           <h2 id="media-heading" class="section-heading !mb-0">
             {t('detections.media.title')}
           </h2>
+          {#if clipExtractionEnabled && detection.clipName}
+            <p class="media-hint">{t('detections.media.clipHint')}</p>
+          {/if}
           {#if hasSpeciesReferenceName(detection.commonName)}
             <a
               href={getAllAboutBirdsSoundsUrl(detection.commonName)}
@@ -949,9 +952,6 @@
               <ExternalLink class="w-3.5 h-3.5" />
               <span>{t('detections.media.compareSounds')}</span>
             </a>
-          {/if}
-          {#if clipExtractionEnabled && detection.clipName}
-            <p class="media-hint">{t('detections.media.clipHint')}</p>
           {/if}
         </div>
         <div
@@ -1464,16 +1464,38 @@
     padding: 1rem 1.25rem 1.25rem;
   }
 
+  /* Heading left, hint centered, reference link right. The hint drops to its own
+     centered row when the card is too narrow for all three. */
   .media-heading-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'heading link'
+      'hint hint';
     align-items: baseline;
     gap: 0.125rem 0.75rem;
     margin-bottom: 0.75rem;
   }
 
+  .media-heading-row #media-heading {
+    grid-area: heading;
+  }
+
   .media-heading-row .media-compare-link {
-    margin-left: auto;
+    grid-area: link;
+    justify-self: end;
+  }
+
+  .media-heading-row .media-hint {
+    grid-area: hint;
+    text-align: center;
+  }
+
+  @media (min-width: 64rem) {
+    .media-heading-row {
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas: 'heading hint link';
+    }
   }
 
   .media-hint {
