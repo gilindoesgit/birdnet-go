@@ -251,6 +251,7 @@ const translations: Record<string, string> = {
   'notifications.content.alert.errorWithSource': '{source_name}: {error}',
   'notifications.content.alert.error.timeout':
     'Connection timed out - the service may be slow or unreachable',
+  'media.audio.seekValueText': '{current} of {total}',
 };
 
 vi.mock('$lib/i18n', () => ({

@@ -955,13 +955,6 @@ export type TranslationKey =
   | 'system.aria.refreshData'
   | 'system.aria.dashboard'
   | 'system.systemInfo.title'
-  | 'system.systemInfo.os'
-  | 'system.systemInfo.hostname'
-  | 'system.systemInfo.uptime'
-  | 'system.systemInfo.cpus'
-  | 'system.systemInfo.model'
-  | 'system.systemInfo.timezone'
-  | 'system.systemInfo.temperature'
   | 'system.systemInfo.temperatureValue' // params: temp
   | 'system.systemInfo.temperatureUnavailable'
   | 'system.systemInfo.cpuCores'
@@ -987,13 +980,6 @@ export type TranslationKey =
   | 'system.processInfo.headers.uptime'
   | 'system.processInfo.headers.process'
   | 'system.processInfo.showAll'
-  | 'system.processInfo.showBirdnetOnly'
-  | 'system.processInfo.table.process'
-  | 'system.processInfo.table.status'
-  | 'system.processInfo.table.cpu'
-  | 'system.processInfo.table.memory'
-  | 'system.processInfo.table.uptime'
-  | 'system.processInfo.table.showAllProcesses'
   | 'system.errors.systemInfo' // params: error
   | 'system.errors.diskUsage' // params: error
   | 'system.errors.memoryUsage' // params: error
@@ -2769,6 +2755,7 @@ export type TranslationKey =
   | 'settings.audio.streams.test.error'
   | 'settings.audio.streams.test.batCompatible'
   | 'settings.audio.streams.test.batIncompatible'
+  | 'settings.audio.streams.test.minRateWarning' // params: rate
   | 'settings.audio.streams.batWarning'
   | 'settings.audio.streams.codecWarning.lossy'
   | 'settings.audio.streams.channelMode.analyzeError'
@@ -2917,6 +2904,20 @@ export type TranslationKey =
   | 'settings.audio.audioNormalization.truePeakHelp'
   | 'settings.audio.audioNormalization.noteTitle'
   | 'settings.audio.audioNormalization.noteDescription'
+  | 'settings.audio.exportDenoise.title'
+  | 'settings.audio.exportDenoise.description'
+  | 'settings.audio.exportDenoise.enable'
+  | 'settings.audio.exportDenoise.enableHelp'
+  | 'settings.audio.exportDenoise.requiresRecording'
+  | 'settings.audio.exportDenoise.strengthLabel'
+  | 'settings.audio.exportDenoise.strengthHelp'
+  | 'settings.audio.exportDenoise.strengthDisabledHelp'
+  | 'settings.audio.exportDenoise.warningTitle'
+  | 'settings.audio.exportDenoise.warningPermanent'
+  | 'settings.audio.exportDenoise.warningBats'
+  | 'settings.audio.exportDenoise.warningImported'
+  | 'settings.audio.exportDenoise.lossyNote' // params: minBitrate
+  | 'settings.audio.exportDenoise.warningPlayback'
   | 'settings.audio.audioClipRetention.title'
   | 'settings.audio.audioClipRetention.description'
   | 'settings.audio.audioClipRetention.policyLabel'
@@ -3639,6 +3640,14 @@ export type TranslationKey =
   | 'settings.userInterface.audioPlayback.defaultGain'
   | 'settings.userInterface.audioPlayback.defaultGainHelpText'
   | 'settings.userInterface.audioPlayback.defaultGainUnit'
+  | 'settings.userInterface.audioPlayback.denoiseLabel'
+  | 'settings.userInterface.audioPlayback.denoiseHelpText'
+  | 'settings.userInterface.audioPlayback.denoiseStrengthLabel'
+  | 'settings.userInterface.audioPlayback.denoiseStrengthHelpText'
+  | 'settings.userInterface.audioPlayback.denoiseStrengthDisabledHelp'
+  | 'settings.userInterface.audioPlayback.denoiseExportPrecedence'
+  | 'settings.userInterface.audioPlayback.denoiseRedenoiseNote'
+  | 'settings.userInterface.audioPlayback.denoiseLossyNote' // params: minBitrate
   | 'settings.restartRequired'
   | 'auth.login'
   | 'auth.logout'
@@ -3775,6 +3784,8 @@ export type TranslationKey =
   | 'media.audio.filterControl'
   | 'media.audio.highPassFilter' // params: freq
   | 'media.audio.seekProgress' // params: current, total
+  | 'media.audio.seek'
+  | 'media.audio.seekValueText' // params: current, total
   | 'media.audio.playbackSpeed'
   | 'media.audio.speed'
   | 'media.audio.loop'
@@ -3891,6 +3902,7 @@ export type TranslationKey =
   | 'components.audioPlayer.processing.denoise'
   | 'components.audioPlayer.processing.denoiseOff'
   | 'components.audioPlayer.processing.denoiseLight'
+  | 'components.audioPlayer.processing.denoiseLightMedium'
   | 'components.audioPlayer.processing.denoiseMedium'
   | 'components.audioPlayer.processing.denoiseHeavy'
   | 'components.audioPlayer.processing.normalize'
@@ -4146,18 +4158,29 @@ export type TranslationKey =
   | 'analysis.detection.confidenceThreshold.helpText'
   | 'analysis.detection.batThreshold.label'
   | 'analysis.detection.batThreshold.helpText'
+  | 'analysis.detection.bsgBatThreshold.label'
+  | 'analysis.detection.bsgBatThreshold.helpText'
+  | 'analysis.detection.bsgBatThreshold.sampleRateWarning'
+  | 'analysis.detection.bsgBatStep.label'
+  | 'analysis.detection.bsgBatStep.helpText'
+  | 'analysis.detection.bsgBatStep.readout' // params: seconds
+  | 'analysis.detection.bsgBatStep.readoutWithFilter' // params: seconds, level, count
+  | 'analysis.detection.bsgBatStep.restartNote'
   | 'analysis.detection.batFilter.label'
   | 'analysis.detection.batFilter.helpText'
   | 'analysis.detection.batNighttimeOnly.label'
   | 'analysis.detection.batNighttimeOnly.helpText'
   | 'analysis.detection.batUltrasonicFilter.label'
   | 'analysis.detection.batUltrasonicFilter.helpText'
+  | 'analysis.detection.batDiscardUnlikely.label'
+  | 'analysis.detection.batDiscardUnlikely.helpText'
   | 'analysis.detection.batFalsePositiveFilter.label'
   | 'analysis.detection.batFalsePositiveFilter.helpText'
   | 'analysis.detection.batFalsePositiveFilter.levels.off'
   | 'analysis.detection.batFalsePositiveFilter.levels.moderate'
   | 'analysis.detection.batFalsePositiveFilter.levels.strict'
   | 'analysis.detection.batFalsePositiveFilter.detectionCount' // params: count, description
+  | 'analysis.detection.batFalsePositiveFilter.detectionCountByModel' // params: batty, bsgBat, description
   | 'analysis.detection.batFalsePositiveFilter.warningOff'
   | 'analysis.detection.locale.label'
   | 'analysis.detection.locale.helpText'
@@ -4409,6 +4432,7 @@ export type TranslationKey =
   | 'health.summary.skipped'
   | 'health.summary.total'
   | 'health.metricFooter.allPassing'
+  | 'health.metricFooter.healthyOfTotal' // params: healthy, total
   | 'health.metricFooter.needsAttention'
   | 'health.metricFooter.failing'
   | 'health.metricFooter.allClear'
@@ -4882,6 +4906,7 @@ export type TranslationParams = {
   'settings.audio.streams.summary': { count: string | number };
   'settings.audio.streams.restartCount': { count: string | number };
   'settings.audio.streams.timeline.eventAt': { time: string | number };
+  'settings.audio.streams.test.minRateWarning': { rate: string | number };
   'settings.audio.streams.channelMode.recommended': { channel: string | number };
   'settings.audio.streams.format.multi': { count: string | number };
   'settings.audio.streams.format.withSampleRate': {
@@ -4916,6 +4941,7 @@ export type TranslationParams = {
   'settings.audio.clipRecording.preCaptureHelp': { max: string | number };
   'settings.audio.clipRecording.bitrateHelp': { min: string | number; max: string | number };
   'settings.audio.fileSettings.bitrateHelp': { min: string | number; max: string | number };
+  'settings.audio.exportDenoise.lossyNote': { minBitrate: string | number };
   'settings.audio.models.defaultBadge': { models: string | number };
   'settings.security.oauth.providers.deleteConfirm': { provider: string | number };
   'settings.security.oauth.getCredentialsLabel': { provider: string | number };
@@ -4958,6 +4984,7 @@ export type TranslationParams = {
   'settings.alerts.confirmDelete': { name: string | number };
   'settings.alerts.historyCount': { total: string | number };
   'settings.alerts.status.imported': { imported: string | number; total: string | number };
+  'settings.userInterface.audioPlayback.denoiseLossyNote': { minBitrate: string | number };
   'auth.errors.rateLimited': { minutes: string | number };
   'dataDisplay.table.sortBy': { column: string | number };
   'dataDisplay.table.pageInfo': {
@@ -4986,6 +5013,7 @@ export type TranslationParams = {
   'media.audio.volumeGain': { value: string | number };
   'media.audio.highPassFilter': { freq: string | number };
   'media.audio.seekProgress': { current: string | number; total: string | number };
+  'media.audio.seekValueText': { current: string | number; total: string | number };
   'media.audio.levelFor': { source: string | number };
   'media.audio.levelAnnouncement': { level: string | number };
   'media.audio.levelAnnouncementClipping': { level: string | number };
@@ -5022,8 +5050,19 @@ export type TranslationParams = {
   'wizard.progress': { current: string | number; total: string | number };
   'wizard.whatsNew.title': { version: string | number };
   'wizard.steps.detection.descriptionStored': { threshold: string | number };
+  'analysis.detection.bsgBatStep.readout': { seconds: string | number };
+  'analysis.detection.bsgBatStep.readoutWithFilter': {
+    seconds: string | number;
+    level: string | number;
+    count: string | number;
+  };
   'analysis.detection.batFalsePositiveFilter.detectionCount': {
     count: string | number;
+    description: string | number;
+  };
+  'analysis.detection.batFalsePositiveFilter.detectionCountByModel': {
+    batty: string | number;
+    bsgBat: string | number;
     description: string | number;
   };
   'analysis.rangeFilter.status.geomodelInfo': {
@@ -5063,6 +5102,7 @@ export type TranslationParams = {
   'analysis.gallery.preview.dialogNotice': { build: string | number };
   'analysis.gallery.optimize.bannerTitle': { count: string | number };
   'analysis.gallery.optimize.fromTo': { from: string | number; to: string | number };
+  'health.metricFooter.healthyOfTotal': { healthy: string | number; total: string | number };
 };
 
 /**

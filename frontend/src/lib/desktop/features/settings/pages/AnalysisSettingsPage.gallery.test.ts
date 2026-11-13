@@ -65,6 +65,7 @@ vi.mock('$lib/stores/settings', async () => {
     DEFAULT_RARITY_BANDS: [],
     realtimeSettings: writable({}),
     batSettings: writable({}),
+    bsgBatSettings: writable({}),
     perchSettings: writable({}),
     birdNetV3Settings: writable({}),
   };
