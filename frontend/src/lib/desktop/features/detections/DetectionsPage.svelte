@@ -47,6 +47,10 @@
   const DEFAULT_RESULTS_PER_PAGE = 25;
   const DEFAULT_SORT_BY: DetectionSortBy = 'date_desc';
 
+  // Resolved sort and page size; set on each fetch and right away on a user change
+  let currentSortBy = $state<DetectionSortBy>(DEFAULT_SORT_BY);
+  let currentNumResults = $state(DEFAULT_RESULTS_PER_PAGE);
+
   const ALLOWED_SORT_VALUES = new Set<string>([
     'date_desc',
     'date_asc',
@@ -204,6 +208,8 @@
 
     try {
       const queryParams = getQueryParams();
+      currentSortBy = queryParams.sortBy ?? DEFAULT_SORT_BY;
+      currentNumResults = queryParams.numResults ?? getSavedResultsPerPage();
       syncViewPreferencesToUrl(queryParams);
       // Build query string
       const queryString = new URLSearchParams();
@@ -284,7 +290,10 @@
   // Handle page change
   function handlePageChange(newPage: number) {
     if (detectionsData) {
-      const newOffset = (newPage - 1) * detectionsData.itemsPerPage;
+      // First row of the page asked for, at the size the pager was drawn with
+      const rowOffset = (newPage - 1) * detectionsData.itemsPerPage;
+      // A size picked since then (its fetch still debounced) starts its pages at that size
+      const newOffset = rowOffset - (rowOffset % currentNumResults);
       const params = new URLSearchParams(window.location.search);
       params.set('offset', String(newOffset));
       navigateWithParams(params);
@@ -293,6 +302,7 @@
 
   // Handle numResults change with debouncing
   function handleNumResultsChange(newNumResults: number) {
+    currentNumResults = newNumResults;
     // Save user preference to localStorage
     if (typeof window !== 'undefined') {
       localStorage.setItem(RESULTS_PER_PAGE_KEY, String(newNumResults));
@@ -306,6 +316,15 @@
     // Set loading state immediately for user feedback
     loading = true;
 
+    // Write the URL now, so a fetch that starts before the debounced one uses the new size
+    const params = new URLSearchParams(window.location.search);
+    params.set('numResults', String(newNumResults));
+    params.set('offset', '0'); // Reset to first page
+    window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+
+    // A response still pending for the previous size is dropped; the debounced fetch replaces it
+    detectionsController?.abort();
+
     // Debounce the actual fetch
     debounceTimer = setTimeout(() => {
       const params = new URLSearchParams(window.location.search);
@@ -317,6 +336,7 @@
 
   // Handle sort change from DetectionsList
   function handleSortChange(newSortBy: DetectionSortBy) {
+    currentSortBy = newSortBy;
     // Save preference to localStorage
     if (typeof window !== 'undefined') {
       localStorage.setItem(SORT_BY_KEY, newSortBy);
@@ -403,6 +423,8 @@
     data={detectionsData}
     {loading}
     {error}
+    sortBy={currentSortBy}
+    numResults={currentNumResults}
     onPageChange={handlePageChange}
     onDetailsClick={handleDetailsClick}
     onRefresh={fetchDetections}

@@ -104,7 +104,7 @@
     {#if status === 'loading'}
       <p class="text-sm text-[var(--color-base-content)]/60" role="status">{t('common.loading')}</p>
     {:else if status === 'error'}
-      <p class="text-sm text-[var(--color-error)]" role="alert">{t('common.ui.error')}</p>
+      <p class="text-sm text-[var(--text-error)]" role="alert">{t('common.ui.error')}</p>
     {:else}
       <LineChart
         {series}

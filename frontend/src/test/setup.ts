@@ -139,7 +139,8 @@ const translations: Record<string, string> = {
   'components.forms.species.noSuggestions': 'No species suggestions available',
   // Data display
   'dataDisplay.table.noData': 'No data available',
-  'dataDisplay.table.sortBy': 'Sort by',
+  'dataDisplay.table.sortedAscending': 'Sorted by {column}, ascending',
+  'dataDisplay.table.sortedDescending': 'Sorted by {column}, descending',
   'settings.species.customConfiguration.title': 'Custom Configuration',
   'settings.species.customConfiguration.description': 'Configure custom settings for species',
   'common.ui.loading': 'Loading...',
@@ -215,7 +216,6 @@ const translations: Record<string, string> = {
   'dashboard.recentDetections.actions.compareSounds': 'Reference sounds',
   // Audio Settings translations
   'settings.audio.audioCapture.title': 'Audio Capture',
-  'settings.audio.audioCapture.description': 'Configure audio capture settings',
   'settings.audio.audioCapture.rtspSource': 'RTSP Source',
   'settings.audio.audioCapture.rtspUrlsLabel': 'RTSP URLs',
   'settings.audio.audioCapture.rtspUrlsHelp': 'Enter RTSP stream URLs',
@@ -252,6 +252,15 @@ const translations: Record<string, string> = {
   'notifications.content.alert.error.timeout':
     'Connection timed out - the service may be slow or unreachable',
   'media.audio.seekValueText': '{current} of {total}',
+  'shortcuts.withKey': '{label} ({keys})',
+  'shortcuts.keys.shift': 'Shift',
+  'shortcuts.keys.combination': '{first} plus {second}',
+  'shortcuts.keys.arrowLeft': 'Left Arrow',
+  'shortcuts.keys.arrowRight': 'Right Arrow',
+  'shortcuts.keys.comma': 'Comma',
+  'shortcuts.keys.period': 'Period',
+  'settings.audio.soundCards.deleteConfirm': 'Remove sound card source "{name}"?',
+  'settings.audio.streams.deleteConfirm': 'Remove stream "{name}"?',
 };
 
 vi.mock('$lib/i18n', () => ({

@@ -20,6 +20,7 @@ const { cadenceState, stores } = await vi.hoisted(async () => {
 vi.mock('$lib/stores/acousticModels.svelte', () => ({
   analysisCadence: () => cadenceState.value,
   invalidateAcousticModels: vi.fn().mockResolvedValue(undefined),
+  onTopologyChanged: vi.fn(() => () => {}),
   watchAcousticModels: vi.fn(() => () => {}),
 }));
 
@@ -40,7 +41,10 @@ vi.mock('$lib/utils/modelsApi', async () => {
 });
 
 vi.mock('$lib/stores/models.svelte', () => ({
-  invalidateModels: vi.fn(),
+  getAvailableModels: vi.fn(() => []),
+  modelsLoading: vi.fn(() => false),
+  refreshModels: vi.fn(),
+  watchModels: vi.fn(() => () => {}),
 }));
 
 vi.mock('$lib/desktop/features/settings/components/ModelRegionSelector.svelte');
@@ -54,6 +58,8 @@ vi.mock('$lib/stores/settings', async () => {
   stores.birdnetSettings = birdnetSettings;
   stores.realtimeSettings = realtimeSettings;
   return {
+    // The page reports a blocking dynamic threshold error here; these tests do not read it.
+    setValidationIssues: vi.fn(),
     settingsStore,
     settingsActions: {
       updateSection: vi.fn(),
@@ -69,6 +75,7 @@ vi.mock('$lib/stores/settings', async () => {
     bsgBatSettings: writable({}),
     perchSettings: writable({}),
     birdNetV3Settings: writable({}),
+    birdNetPlusSettings: writable({}),
   };
 });
 
@@ -184,7 +191,7 @@ describe('AnalysisSettingsPage false positive filter cadence', () => {
       writable: true,
       configurable: true,
     });
-    navigation.redirect('/ui/settings/analysis');
+    navigation.redirect('/ui/settings/analysis?tab=filters');
     vi.mocked(t).mockClear();
     cadenceState.value = null;
   });

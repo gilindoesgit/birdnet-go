@@ -16,8 +16,8 @@ import (
 // default.
 //
 // This is intentionally NOT behind the openvino build tag: openVINOPrecisionFor
-// lives in a tag-agnostic file and compiles into every build, but CI never builds
-// the openvino tag, so a regression that reverted the f32 forcing (re-enabling the
+// lives in a tag-agnostic file and compiles into every build, but CI only builds
+// and vets the openvino tag and never runs its tests, so a regression that reverted the f32 forcing (re-enabling the
 // broken f16 GPU path) would otherwise pass CI green. This pure-policy check has no
 // hardware dependency and runs in the default test suite.
 func TestOpenVINOPrecisionFor(t *testing.T) {
@@ -45,6 +45,23 @@ func TestOpenVINOPrecisionFor(t *testing.T) {
 			name:    "perch v2 on GPU is forced to f32 (f16 returns all-NaN logits on Intel Arc A380)",
 			modelID: RegistryIDPerchV2,
 			device:  inference.OVDeviceGPU,
+			want:    inference.OVPrecisionF32,
+		},
+		// A concrete GPU name is the same device class: the Arc A380 NaN failure
+		// shows up on whichever index the discrete card has, so the policy must
+		// not compare against the bare "GPU" alias.
+		{
+			name:    "perch v2 on GPU.1 is forced to f32",
+			modelID: RegistryIDPerchV2,
+			device:  "GPU.1",
+			want:    inference.OVPrecisionF32,
+		},
+		// BirdNET v2.4 is f32 on a concrete GPU name too, not only on the bare
+		// "GPU" alias.
+		{
+			name:    "birdnet v2.4 on GPU.1 is forced to f32",
+			modelID: DefaultModelVersion,
+			device:  "GPU.1",
 			want:    inference.OVPrecisionF32,
 		},
 		{
@@ -82,6 +99,19 @@ func TestOpenVINOPrecisionFor(t *testing.T) {
 		{
 			name:    "birdnet v3.0 on CPU is forced to f32 (A76 native f16 corrupts scores)",
 			modelID: RegistryIDBirdNETV3,
+			device:  inference.OVDeviceCPU,
+			want:    inference.OVPrecisionF32,
+		},
+		// BirdNET+ v3.0 shares the v3.0 architecture and is forced to f32 on both devices.
+		{
+			name:    "birdnet plus v3.0 on GPU is forced to f32",
+			modelID: RegistryIDBirdNETPlusV3,
+			device:  inference.OVDeviceGPU,
+			want:    inference.OVPrecisionF32,
+		},
+		{
+			name:    "birdnet plus v3.0 on CPU is forced to f32",
+			modelID: RegistryIDBirdNETPlusV3,
 			device:  inference.OVDeviceCPU,
 			want:    inference.OVPrecisionF32,
 		},
@@ -156,6 +186,12 @@ func TestBackendForcesFP32(t *testing.T) {
 			registryID:   RegistryIDBirdNETV3,
 			backendToken: cudaBackendToken,
 			want:         false,
+		},
+		{
+			name:         "birdnet plus v3.0 on openvino cpu is forced to f32",
+			registryID:   RegistryIDBirdNETPlusV3,
+			backendToken: hwprofile.CapOpenVINOCPU,
+			want:         true,
 		},
 		{
 			name:         "bat on openvino cpu is forced to f32",

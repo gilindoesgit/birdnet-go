@@ -22,6 +22,8 @@ describe('DetectionsList accessibility', () => {
     render(DetectionsList, {
       props: {
         data: emptyData,
+        sortBy: 'date_desc',
+        numResults: 25,
         onPageChange: vi.fn(),
         onDetailsClick: vi.fn(),
         onRefresh: vi.fn(),

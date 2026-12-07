@@ -29,9 +29,12 @@ A comprehensive collection of reusable Svelte 5 components for the BirdNET-Go de
 ### Feedback & Status
 
 - [Badge](#badge) - Status indicators and labels
+- [Kbd](#kbd) - Key caps for keyboard shortcuts
 - [ProgressBar](#progressbar) - Progress visualization with thresholds
 - [Meter](#meter) - Static measurement bar (disk, CPU, table size) on the data visualization tokens
 - [LoadingSpinner](#loadingspinner) - Loading state indicator
+- [Skeleton](#skeleton) - Placeholder bar of a loading skeleton
+- [SkeletonStatus](#skeletonstatus) - Visible loading label of a skeleton
 - [EmptyState](#emptystate) - Empty content placeholder
 - [ErrorAlert](#erroralert) - Error and notification messages
 - [NotificationToast](#notificationtoast) - Toast notifications
@@ -44,6 +47,7 @@ A comprehensive collection of reusable Svelte 5 components for the BirdNET-Go de
 
 ### Data Display
 
+- [ExpandableText](#expandabletext) - Text clamped to a few lines with a Show more toggle
 - [SettingsCard](#settingscard) - Configuration settings card
 - [SettingsSection](#settingssection) - Settings organization
 
@@ -51,7 +55,7 @@ A comprehensive collection of reusable Svelte 5 components for the BirdNET-Go de
 
 - [AudioLevelIndicator](#audiolevelindicator) - Audio level visualization
 - [ThemeToggle](#themetoggle) - Theme switching component
-- [HeaderSettingsMenu](#headersettingsmenu) - Header dropdown menu with theme toggle, edit dashboard, and links
+- [HeaderSettingsMenu](#headersettingsmenu) - Header dropdown menu with theme toggle, edit dashboard, keyboard shortcuts, and links
 - [TimeOfDayIcon](#timeofdayicon) - Time-based icon display
 
 ### Advanced
@@ -562,6 +566,132 @@ and pass `aria-hidden="true"` to the spinner.
 
 ---
 
+### Skeleton
+
+**File**: `Skeleton.svelte`
+
+One placeholder bar of a loading skeleton. Size and shape come from `className`.
+
+```typescript
+interface Props extends HTMLAttributes<HTMLElement> {
+  className?: string;
+  inline?: boolean; // sit on a line of text, vertically centred
+}
+```
+
+**Usage:**
+
+```svelte
+<Skeleton className="h-4 w-28" />
+<Skeleton className="h-5 w-16 rounded-full" />
+<!-- Inside a line of text, for example in place of a numeral -->
+<span class="text-2xl font-mono"><Skeleton inline className="h-7 w-8" /></span>
+```
+
+**Features:**
+
+- Root is a `<span>` with `display: block`, so it is valid inside `<p>`, `<span>` and `<td>`
+- Always `aria-hidden="true"` (a caller cannot override it) and marked `data-skeleton`
+- Shrinks with its container (`min-w-0 max-w-full`)
+- Pulses, and stops under `prefers-reduced-motion`
+- `cn()` does not merge conflicting classes; a shape override such as
+  `rounded-full` wins because Tailwind emits it after `rounded`
+
+---
+
+### SkeletonStatus
+
+**File**: `SkeletonStatus.svelte`
+
+The one visible loading label of a skeleton: a `role="status"` element that holds
+only the label text.
+
+```typescript
+interface Props extends HTMLAttributes<HTMLElement> {
+  label: string;
+  className?: string;
+}
+```
+
+**Usage:**
+
+```svelte
+<div class="flex items-center justify-between">
+  <h3 class="text-sm font-semibold">{t('system.storage.title')}</h3>
+  <SkeletonStatus label={t('common.loading')} className="text-xs" />
+</div>
+```
+
+**Features:**
+
+- Visible text in the muted colour; sets no font size, so pass one or inherit it
+- Never wrap live data in it: it is the status region of the skeleton only
+
+**Building a skeleton:** a skeleton mirrors the loaded layout (same grid, card
+chrome and minimum heights) and has exactly one visible loading label: a `SkeletonStatus`, or a status region the view already shows. Put the label in
+a slot where a line of loaded text appears, such as a card header's right side, a
+tile footer or an empty-state title, so the skeleton adds no height. Use it two
+ways:
+
+- A dedicated `*Skeleton.svelte` component for a view whose layout cannot render
+  without data (`features/system/components/InferenceSkeleton.svelte`,
+  `DatabaseDashboardSkeleton.svelte`)
+- A `loading` prop on a card that already renders its chrome before the data
+  arrives: titles, icons and labels stay, and only the values become bars
+  (`features/system/components/StorageCard.svelte`)
+
+Show the skeleton only before the first answer. A refresh or a poll keeps the
+data on screen, and a failed first load replaces the skeleton with an error.
+
+---
+
+### Kbd
+
+**File**: `Kbd.svelte`
+
+Key caps for a keyboard shortcut: one key or a combination, one cap per key.
+
+```typescript
+interface Props extends HTMLAttributes<HTMLElement> {
+  keys: readonly string[]; // display tokens, one per cap, in press order
+  label?: string; // spoken form of the whole shortcut, read by screen readers
+  size?: 'sm' | 'md';
+  className?: string;
+}
+```
+
+**Usage:**
+
+```svelte
+<!-- In a shortcut list: the spoken words come from the caller -->
+<Kbd keys={['⇧', '←']} label={t('shortcuts.keys.combination', { first, second })} />
+
+<!-- As a badge inside a button whose own name says what it does -->
+<Button>
+  <Check class="size-4" />
+  {t('detections.detail.review.correct')}
+  <Kbd size="sm" keys={['C']} />
+</Button>
+```
+
+**Features:**
+
+- Each cap is a `<kbd aria-hidden="true">`, so arrows and single letters are never
+  read out as stray characters inside a control's name; `label` renders as
+  `sr-only` text. Pass it where the shortcut itself is the content, leave it out
+  for badges
+- `md` (default): a raised cap on `--surface-200` with a `--border-200` border and
+  a thicker `--border-300` bottom edge, text in `--color-base-content`
+- `sm`: a compact outline cap in the surrounding text colour, so it follows the
+  button it sits in (filled, pressed or dimmed by `aria-disabled`); 16 px high, so
+  it fits a `md` button line without changing the button's height
+- The cap shape is a border, not a shadow, so it stays visible in forced colours
+  mode
+- Takes display tokens only; `describeBinding()` in `$lib/utils/keyboard` builds
+  them, the spoken words and the `aria-keyshortcuts` value from one binding
+
+---
+
 ### EmptyState
 
 **File**: `EmptyState.svelte`
@@ -602,6 +732,40 @@ interface Props {
 - Default or custom icons
 - Optional action button
 - Flexible content
+
+---
+
+### ExpandableText
+
+**File**: `ExpandableText.svelte`
+
+Text clamped to a few lines, with a Show more / Show less button that appears only when the text is actually cut off. Use it for catalog or user text of unknown length in a fixed-size card; the whole text stays in the DOM and the accessibility tree, collapsing only clamps it.
+
+```typescript
+interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  text: string;
+  lines?: 2 | 3 | 4; // lines shown while collapsed, default 3
+  subject?: string; // appended to the toggle's accessible name
+  className?: string; // root element
+  textClassName?: string; // the paragraph
+}
+```
+
+**Usage:**
+
+```svelte
+<ExpandableText
+  text={entry.description}
+  subject={entry.name}
+  textClassName="text-xs text-[var(--color-base-content)]/80"
+/>
+```
+
+**Features:**
+
+- Measures overflow while collapsed, at mount, when the text or `lines` change, when the paragraph is resized and when a web font finishes loading, so the toggle follows the layout
+- Native button with `aria-expanded` and `aria-controls`; the visible label leads its accessible name, and `subject` tells toggles on several cards apart
+- Expansion belongs to the text that was expanded: any other `text` starts collapsed
 
 ---
 
@@ -655,7 +819,7 @@ interface Props {
 
 ### HeaderSettingsMenu
 
-Cogwheel dropdown menu for the header bar. Contains theme toggle, edit dashboard (admin-only), and GitHub link.
+Cogwheel dropdown menu for the header bar. Contains theme toggle, edit and reset dashboard (admin-only), the keyboard shortcuts item, and the help and GitHub links. The keyboard shortcuts item opens the cheat sheet (`KeyboardShortcutsModal`, mounted in the root layout) and shows its `?` key while shortcuts are on; focus returns to the cogwheel when the sheet closes.
 
 #### Props
 

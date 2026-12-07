@@ -350,7 +350,7 @@
               </div>
             </div>
             {#if hasConfidenceError}
-              <div class="text-[var(--color-error)] text-sm mt-1" role="alert">
+              <div class="text-[var(--text-error)] text-sm mt-1" role="alert">
                 {t('search.errors.minMaxConfidence')}
               </div>
             {/if}
@@ -464,7 +464,7 @@
                 </div>
               {/if}
               {#if hasHourError}
-                <div class="text-[var(--color-error)] text-sm mt-1" role="alert">
+                <div class="text-[var(--text-error)] text-sm mt-1" role="alert">
                   {t('search.errors.minMaxHour')}
                 </div>
               {/if}

@@ -13,7 +13,7 @@
   import type { DailySpeciesSummary } from '$lib/types/detection.types';
   import type { DailySummaryBodyContext } from '$lib/desktop/features/dashboard/components/DailySummaryCard.svelte';
   import {
-    noveltyCategoryColorVar,
+    noveltyCategoryTextColor,
     type NoveltyCategory,
   } from '$lib/desktop/features/dashboard/utils/noveltyCategory';
   import { localizeSpeciesName } from '$lib/utils/speciesDisplay';
@@ -320,7 +320,7 @@
               <span class="truncate text-sm font-medium">{nameOf(row)}</span>
               {#if novelty}
                 {@const Icon = noveltyIcon(novelty)}
-                <span class="shrink-0" style:color={noveltyCategoryColorVar(novelty)}>
+                <span class="shrink-0" style:color={noveltyCategoryTextColor(novelty)}>
                   <Icon class="size-3" />
                 </span>
               {/if}

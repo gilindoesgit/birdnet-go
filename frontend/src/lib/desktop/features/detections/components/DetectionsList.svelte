@@ -23,6 +23,8 @@
   - data: DetectionsListData | null - Paginated detection data
   - loading?: boolean - Loading state indicator
   - error?: string | null - Error message display
+  - sortBy: DetectionSortBy - Active sort order, drives the column sort indicator
+  - numResults: number - Active results per page, drives the page-size select
   - onPageChange?: (page: number) => void - Pagination handler
   - onDetailsClick?: (id: number) => void - Detail view handler
   - onRefresh?: () => void - Data refresh handler
@@ -56,7 +58,7 @@
     Trash2,
     XCircle,
   } from '@lucide/svelte';
-  import { onMount, untrack } from 'svelte';
+  import { onMount } from 'svelte';
   import { useMediaQuery } from '$lib/utils/mediaQuery.svelte';
   import { useSelectionMode } from '../composables/useSelectionMode.svelte';
   import { useDetectionActions } from '../composables/useDetectionActions.svelte';
@@ -81,6 +83,8 @@
     data: DetectionsListData | null;
     loading?: boolean;
     error?: string | null;
+    sortBy: DetectionSortBy;
+    numResults: number;
     onPageChange?: (_page: number) => void;
     onDetailsClick?: (_id: number) => void;
     onRefresh?: () => void;
@@ -93,6 +97,8 @@
     data,
     loading = false,
     error = null,
+    sortBy,
+    numResults,
     onPageChange,
     onDetailsClick,
     onRefresh,
@@ -171,9 +177,8 @@
     }
   }
 
-  /** Page sizes offered, and the one assumed before the first response arrives. */
+  /** Page sizes offered. */
   const RESULTS_PER_PAGE_OPTIONS = [10, 25, 50, 100];
-  const DEFAULT_RESULTS_PER_PAGE = 25;
   const RESULTS_OPTIONS = RESULTS_PER_PAGE_OPTIONS.map(size => ({
     value: String(size),
     label: String(size),
@@ -183,31 +188,10 @@
     const numResults = parseInt(value as string);
     if (isNaN(numResults) || !RESULTS_PER_PAGE_OPTIONS.includes(numResults)) return;
     selection.clear();
-    selectedNumResults = String(numResults);
     onNumResultsChange?.(numResults);
   }
 
-  // The selector holds its own value so a click shows immediately, ahead of the
-  // debounced refetch, rather than snapping back while the request is in flight.
-  // It starts from `data`, which is null on the very first render.
-  let selectedNumResults = $state(
-    untrack(() => String(data?.numResults ?? DEFAULT_RESULTS_PER_PAGE))
-  );
-
-  // Adopt the page size the list is actually showing whenever it changes. Without
-  // this the selector keeps the value it was born with -- and it is created before
-  // the first response, so a page size that came from a link or a stored
-  // preference left the selector reading 25 next to 50 rows.
-  //
-  // Keyed on the applied size changing, not on it differing from the selector: the
-  // latter would undo the optimistic value above during the debounce.
-  let lastAppliedNumResults = untrack(() => data?.numResults);
-  $effect(() => {
-    const applied = data?.numResults;
-    if (applied === undefined || applied === lastAppliedNumResults) return;
-    lastAppliedNumResults = applied;
-    selectedNumResults = String(applied);
-  });
+  const selectedNumResults = $derived(String(numResults));
 
   // --- View mode state (persisted in localStorage) ---
   const VIEW_STORAGE_KEY = 'detectionsViewMode';
@@ -235,7 +219,7 @@
     }
   }
 
-  // --- Sort state (driven by backend via URL params) ---
+  // --- Sort state (controlled by the sortBy prop) ---
 
   /** Map backend sortBy value to frontend field + direction */
   function parseSortBy(sortBy?: string): { field: SortField; direction: SortDirection } {
@@ -271,14 +255,7 @@
     }
   }
 
-  // Initialize from URL sortBy parameter
-  const initialSort = parseSortBy(
-    typeof window !== 'undefined'
-      ? (new URLSearchParams(window.location.search).get('sortBy') ?? undefined)
-      : undefined
-  );
-  let sortField = $state<SortField>(initialSort.field);
-  let sortDirection = $state<SortDirection>(initialSort.direction);
+  const sort = $derived(parseSortBy(sortBy));
 
   const SORT_FIELDS: Set<string> = new Set<string>(['dateTime', 'species', 'confidence', 'status']);
 
@@ -289,13 +266,13 @@
   function handleSort(field: string) {
     if (!isSortField(field)) return;
     selection.clear();
-    if (sortField === field) {
-      sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+    let direction: SortDirection;
+    if (sort.field === field) {
+      direction = sort.direction === 'asc' ? 'desc' : 'asc';
     } else {
-      sortField = field;
-      sortDirection = field === 'dateTime' ? 'desc' : 'asc';
+      direction = field === 'dateTime' ? 'desc' : 'asc';
     }
-    onSortChange?.(toBackendSortBy(sortField, sortDirection));
+    onSortChange?.(toBackendSortBy(field, direction));
   }
 
   // Selection mode
@@ -565,7 +542,7 @@
           disabled={!hasSelection}
           onclick={handleBulkMarkCorrect}
         >
-          <CircleCheck class="size-4 {hasSelection ? 'text-[var(--color-success)]' : ''}" />
+          <CircleCheck class="size-4 {hasSelection ? 'text-[var(--text-success)]' : ''}" />
           {t('dashboard.recentDetections.actions.markCorrect')}
         </Button>
         <Button
@@ -574,7 +551,7 @@
           disabled={!hasSelection}
           onclick={handleBulkMarkFalsePositive}
         >
-          <CircleX class="size-4 {hasSelection ? 'text-[var(--color-error)]' : ''}" />
+          <CircleX class="size-4 {hasSelection ? 'text-[var(--text-error)]' : ''}" />
           {t('dashboard.recentDetections.actions.markFalsePositive')}
         </Button>
         <Button variant="default" size="sm" disabled={!hasSelection} onclick={handleBulkLock}>
@@ -587,7 +564,7 @@
         </Button>
         <div class="w-px h-6 bg-[var(--color-base-300)] mx-1" role="separator"></div>
         <Button variant="default" size="sm" disabled={!hasSelection} onclick={handleBulkDelete}>
-          <Trash2 class="size-4 {hasSelection ? 'text-[var(--color-error)]' : ''}" />
+          <Trash2 class="size-4 {hasSelection ? 'text-[var(--text-error)]' : ''}" />
           {t('dashboard.recentDetections.actions.deleteDetection')}
         </Button>
       {/snippet}
@@ -627,7 +604,7 @@
       <div class="px-4 py-8">
         <div
           role="alert"
-          class="flex items-center gap-3 p-4 rounded-lg bg-[var(--color-error)]/10 text-[var(--color-error)] border border-[var(--color-error)]/20"
+          class="flex items-center gap-3 p-4 rounded-lg bg-[var(--color-error)]/10 text-[var(--text-error)] border border-[var(--color-error)]/20"
         >
           <XCircle class="size-6 shrink-0" />
           <span>{error}</span>
@@ -661,8 +638,8 @@
                 <SortableHeader
                   label={t('detections.headers.dateTime')}
                   field="dateTime"
-                  activeField={sortField}
-                  direction={sortDirection}
+                  activeField={sort.field}
+                  direction={sort.direction}
                   onSort={handleSort}
                 />
                 <th scope="col" class="hidden md:table-cell">{t('detections.headers.weather')}</th>
@@ -670,28 +647,28 @@
                 <SortableHeader
                   label={t('detections.headers.species')}
                   field="species"
-                  activeField={sortField}
-                  direction={sortDirection}
+                  activeField={sort.field}
+                  direction={sort.direction}
                   onSort={handleSort}
                 />
                 <SortableHeader
                   label={t('detections.headers.confidence')}
                   field="confidence"
-                  activeField={sortField}
-                  direction={sortDirection}
+                  activeField={sort.field}
+                  direction={sort.direction}
                   onSort={handleSort}
                 />
                 <SortableHeader
                   label={t('detections.headers.status')}
                   field="status"
-                  activeField={sortField}
-                  direction={sortDirection}
+                  activeField={sort.field}
+                  direction={sort.direction}
                   onSort={handleSort}
                 />
                 {#if showRecordingColumn}
-                  <th scope="col" class="hidden md:table-cell"
-                    >{t('detections.headers.recording')}</th
-                  >
+                  <th scope="col" class="hidden md:table-cell">
+                    {t('detections.headers.recording')}
+                  </th>
                 {/if}
                 <th scope="col">{t('detections.headers.actions')}</th>
               </tr>
