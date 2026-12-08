@@ -35,7 +35,8 @@
     "actions": {
       "download": "Lataa",
       "play": "Toista",
-      "view": "Näytä"
+      "view": "Näytä",
+      "review": "Tarkastele"
     },
     "buttons": {
       "save": "Tallenna muutokset",
@@ -186,7 +187,13 @@
         "hideComment": "Piilota kommentti",
         "commentPlaceholder": "Lisää kommentti tästä havainnosta...",
         "commentCount": "({chars} merkkiä)",
-        "saveReview": "Tallenna tarkistus"
+        "saveReview": "Tallenna tarkistus",
+        "chars": "merkkiä",
+        "commentsLabel": "Kommentit",
+        "currentStatusTitle": "Nykyinen tila",
+        "detectionStatusTitle": "Havainnon tila",
+        "lockLabel": "Lukitustila",
+        "reviewLabel": "Tarkistustila"
       },
       "errors": {
         "saveFailed": "Tarkistuksen tallennus epäonnistui. Yritä uudelleen.",
@@ -995,7 +1002,20 @@
         "scientificName": "Tieteellinen nimi",
         "classificationBadges": "Lajin luokitusmerkit",
         "confidence": "Havainnon luottamus {confidence}%",
-        "speciesHeadingSuffix": "havainnon tiedot"
+        "speciesHeadingSuffix": "havainnon tiedot",
+        "downloadAudioClip": "Lataa äänileike {name} havainnolle",
+        "compareSounds": "Kuuntele lajin {name} tunnistusäänitteitä All About Birds -sivustolla (avautuu uuteen välilehteen)",
+        "viewOnAllAboutBirds": "Näytä {name} All About Birds -sivustolla (avautuu uuteen välilehteen)",
+        "viewOnWikipedia": "Näytä {name} Wikipediassa (avautuu uuteen välilehteen)",
+        "audioRecordingFor": "Äänitallenne ja spektrogrammi lajille {name}",
+        "metadata": "Havainnon metatiedot",
+        "weatherConditions": "Sääolosuhteet havaintohetkellä",
+        "comments": "Havainnon kommentit",
+        "commentText": "Kommentin teksti",
+        "commentTimestamp": "Kommentin aikaleima",
+        "mainRegion": "Havainnon tiedot",
+        "tabsHeading": "Havaintotietojen välilehdet",
+        "tabList": "Havainnon tietojen välilehdet"
       },
       "nav": {
         "label": "Havaintojen selaus",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Ladataan {count} tulosta...",
       "thumbnailLoading": "Ladataan {species} pikkukuvaa...",
       "thumbnailLoaded": "Pikkukuva {species} ladattu",
-      "resultsPerPage": "Tuloksia sivulla"
+      "resultsPerPage": "Tuloksia sivulla",
+      "error": "Virhe havainnon latauksessa: {error}"
     },
     "errors": {
       "notFound": "Havaintoa ei löytynyt. Se on ehkä poistettu tai tunniste on virheellinen.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Havainnon lataaminen epäonnistui (Virhe {status}). Päivitä sivu.",
       "noIdProvided": "Havainnon tunnistetta ei annettu.",
       "fetchFailed": "Havaintojen hakeminen epäonnistui"
+    },
+    "history": {
+      "title": "Havainnon historia"
+    },
+    "notes": {
+      "noComments": "Ei kommentteja tai huomioita tälle havainnolle.",
+      "title": "Huomiot ja kommentit"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Harvinainen",
         "very_rare": "Hyvin harvinainen",
         "unknown": "Tuntematon"
-      }
+      },
+      "basedOnLocation": "Sijainnin perusteella: {latitude}, {longitude}",
+      "title": "Lajin harvinaisuus"
     },
     "taxonomy": {
       "hierarchy": "Taksonomiluokitus",
@@ -1338,7 +1368,8 @@
         "family": "Heimo",
         "genus": "Suku",
         "species": "Laji"
-      }
+      },
+      "subspecies": "Alalajit"
     },
     "synonyms": {
       "tabLabel": "Taksonomiasynonyymit",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Uusi laji",
       "newThisYear": "Ensimmäinen tänä vuonna",
-      "newThisSeason": "Ensimmäinen tällä kaudella"
+      "newThisSeason": "Ensimmäinen tällä kaudella",
+      "daysSinceFirst": "Päiviä ensihavainnosta"
     }
   },
   "spectrogram": {

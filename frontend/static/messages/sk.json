@@ -35,7 +35,8 @@
     "actions": {
       "download": "Stiahnuť",
       "play": "Prehrať",
-      "view": "Zobraziť"
+      "view": "Zobraziť",
+      "review": "Skontrolovať"
     },
     "buttons": {
       "save": "Uložiť zmeny",
@@ -186,7 +187,13 @@
         "hideComment": "Skryť komentár",
         "commentPlaceholder": "Pridajte komentár k tejto detekcii...",
         "commentCount": "({chars} znakov)",
-        "saveReview": "Uložiť kontrolu"
+        "saveReview": "Uložiť kontrolu",
+        "chars": "znakov",
+        "commentsLabel": "Komentáre",
+        "currentStatusTitle": "Aktuálny stav",
+        "detectionStatusTitle": "Stav detekcie",
+        "lockLabel": "Stav uzamknutia",
+        "reviewLabel": "Stav kontroly"
       },
       "errors": {
         "saveFailed": "Nepodarilo sa uložiť kontrolu. Skúste to znova.",
@@ -995,7 +1002,20 @@
         "scientificName": "Vedecký názov",
         "classificationBadges": "Odznaky klasifikácie druhu",
         "confidence": "Istota detekcie {confidence}%",
-        "speciesHeadingSuffix": "podrobnosti detekcie"
+        "speciesHeadingSuffix": "podrobnosti detekcie",
+        "downloadAudioClip": "Stiahnuť zvukový záznam pre detekciu {name}",
+        "compareSounds": "Vypočuť si identifikačné nahrávky druhu {name} na All About Birds (otvorí sa na novej karte)",
+        "viewOnAllAboutBirds": "Zobraziť {name} na All About Birds (otvorí sa na novej karte)",
+        "viewOnWikipedia": "Zobraziť {name} na Wikipédii (otvorí sa na novej karte)",
+        "audioRecordingFor": "Zvukový záznam a spektrogram pre {name}",
+        "metadata": "Metadáta detekcie",
+        "weatherConditions": "Poveternostné podmienky v čase detekcie",
+        "comments": "Komentáre k detekcii",
+        "commentText": "Text komentára",
+        "commentTimestamp": "Časová značka komentára",
+        "mainRegion": "Podrobnosti detekcie",
+        "tabsHeading": "Karty s informáciami o detekcii",
+        "tabList": "Karty podrobností detekcie"
       },
       "nav": {
         "label": "Navigácia detekcií",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Načítava sa {count} výsledkov...",
       "thumbnailLoading": "Načítava sa náhľad {species}...",
       "thumbnailLoaded": "Náhľad {species} načítaný",
-      "resultsPerPage": "Počet výsledkov na stranu"
+      "resultsPerPage": "Počet výsledkov na stranu",
+      "error": "Chyba pri načítaní detekcie: {error}"
     },
     "errors": {
       "notFound": "Detekcia sa nenašla. Možno bola odstránená alebo je ID nesprávne.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Nepodarilo sa načítať detekciu (Chyba {status}). Skúste obnoviť stránku.",
       "noIdProvided": "Nebolo poskytnuté žiadne ID detekcie.",
       "fetchFailed": "Nepodarilo sa načítať detekcie"
+    },
+    "history": {
+      "title": "História detekcií"
+    },
+    "notes": {
+      "noComments": "K tejto detekcii nie sú žiadne komentáre ani poznámky.",
+      "title": "Poznámky a komentáre"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Vzácny",
         "very_rare": "Veľmi vzácny",
         "unknown": "Neznámy"
-      }
+      },
+      "basedOnLocation": "Na základe polohy: {latitude}, {longitude}",
+      "title": "Vzácnosť druhu"
     },
     "taxonomy": {
       "hierarchy": "Taxonomická klasifikácia",
@@ -1338,7 +1368,8 @@
         "family": "Čeľaď",
         "genus": "Rod",
         "species": "Druh"
-      }
+      },
+      "subspecies": "Poddruh"
     },
     "synonyms": {
       "tabLabel": "Taxonomické synonymá",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Nový druh",
       "newThisYear": "Prvýkrát tento rok",
-      "newThisSeason": "Prvýkrát túto sezónu"
+      "newThisSeason": "Prvýkrát túto sezónu",
+      "daysSinceFirst": "Dní od prvej detekcie"
     }
   },
   "spectrogram": {

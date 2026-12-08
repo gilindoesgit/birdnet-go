@@ -35,7 +35,8 @@
     "actions": {
       "download": "Ladda ner",
       "play": "Spela upp",
-      "view": "Visa"
+      "view": "Visa",
+      "review": "Granska"
     },
     "buttons": {
       "save": "Spara ändringar",
@@ -186,7 +187,13 @@
         "hideComment": "Dölj kommentar",
         "commentPlaceholder": "Lägg till en kommentar om denna detektion...",
         "commentCount": "({chars} tecken)",
-        "saveReview": "Spara granskning"
+        "saveReview": "Spara granskning",
+        "chars": "tecken",
+        "commentsLabel": "Kommentarer",
+        "currentStatusTitle": "Nuvarande status",
+        "detectionStatusTitle": "Detektionsstatus",
+        "lockLabel": "Låsstatus",
+        "reviewLabel": "Granskningsstatus"
       },
       "errors": {
         "saveFailed": "Kunde inte spara granskningen. Försök igen.",
@@ -995,7 +1002,20 @@
         "scientificName": "Vetenskapligt namn",
         "classificationBadges": "Märken för artklassificering",
         "confidence": "Detekteringskonfidens {confidence}%",
-        "speciesHeadingSuffix": "detekteringsinformation"
+        "speciesHeadingSuffix": "detekteringsinformation",
+        "downloadAudioClip": "Ladda ner ljudklipp för {name}-detektion",
+        "compareSounds": "Lyssna på identifieringsinspelningar för {name} på All About Birds (öppnas i en ny flik)",
+        "viewOnAllAboutBirds": "Visa {name} på All About Birds (öppnas i en ny flik)",
+        "viewOnWikipedia": "Visa {name} på Wikipedia (öppnas i en ny flik)",
+        "audioRecordingFor": "Ljudinspelning och spektrogram för {name}",
+        "metadata": "Detekteringsmetadata",
+        "weatherConditions": "Väderförhållanden vid detekteringstillfället",
+        "comments": "Kommentarer till detekteringen",
+        "commentText": "Kommentarstext",
+        "commentTimestamp": "Tidsstämpel för kommentar",
+        "mainRegion": "Detekteringsinformation",
+        "tabsHeading": "Flikar med detekteringsinformation",
+        "tabList": "Flikar med detekteringsdetaljer"
       },
       "nav": {
         "label": "Detekteringsnavigering",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Laddar {count} resultat...",
       "thumbnailLoading": "Laddar {species} miniatyrbild...",
       "thumbnailLoaded": "Miniatyrbild av {species} laddad",
-      "resultsPerPage": "Resultat per sida"
+      "resultsPerPage": "Resultat per sida",
+      "error": "Fel vid laddning av detektering: {error}"
     },
     "errors": {
       "notFound": "Detekteringen hittades inte. Den kan ha tagits bort eller så är ID:t felaktigt.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Kunde inte ladda detektering (Fel {status}). Prova att uppdatera sidan.",
       "noIdProvided": "Inget detekterings-ID angavs.",
       "fetchFailed": "Kunde inte hämta detekteringar"
+    },
+    "history": {
+      "title": "Detekteringshistorik"
+    },
+    "notes": {
+      "noComments": "Inga kommentarer eller anteckningar för denna detektering.",
+      "title": "Anteckningar och kommentarer"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Sällsynt",
         "very_rare": "Mycket sällsynt",
         "unknown": "Okänd"
-      }
+      },
+      "basedOnLocation": "Baserat på plats: {latitude}, {longitude}",
+      "title": "Arternas sällsynthet"
     },
     "taxonomy": {
       "hierarchy": "Taxonomisk klassificering",
@@ -1338,7 +1368,8 @@
         "family": "Familj",
         "genus": "Släkte",
         "species": "Art"
-      }
+      },
+      "subspecies": "Underart"
     },
     "synonyms": {
       "tabLabel": "Taxonomiska synonymer",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Ny art",
       "newThisYear": "Första i år",
-      "newThisSeason": "Första denna säsong"
+      "newThisSeason": "Första denna säsong",
+      "daysSinceFirst": "Dagar sedan först sedd"
     }
   },
   "spectrogram": {

@@ -35,7 +35,8 @@
     "actions": {
       "download": "Download",
       "play": "Play",
-      "view": "View"
+      "view": "View",
+      "review": "Review"
     },
     "buttons": {
       "save": "Save Changes",
@@ -186,7 +187,13 @@
         "hideComment": "Hide Comment",
         "commentPlaceholder": "Add a comment about this detection...",
         "commentCount": "({chars} chars)",
-        "saveReview": "Save Review"
+        "saveReview": "Save Review",
+        "chars": "chars",
+        "commentsLabel": "Comments",
+        "currentStatusTitle": "Current Status",
+        "detectionStatusTitle": "Detection Status",
+        "lockLabel": "Lock Status",
+        "reviewLabel": "Review Status"
       },
       "errors": {
         "saveFailed": "Failed to save review. Please try again.",
@@ -995,7 +1002,20 @@
         "scientificName": "Scientific name",
         "classificationBadges": "Species classification badges",
         "confidence": "Detection confidence {confidence}%",
-        "speciesHeadingSuffix": "detection details"
+        "speciesHeadingSuffix": "detection details",
+        "downloadAudioClip": "Download audio clip for {name} detection",
+        "compareSounds": "Listen to identification recordings for {name} on All About Birds (opens in a new tab)",
+        "viewOnAllAboutBirds": "View {name} on All About Birds (opens in a new tab)",
+        "viewOnWikipedia": "View {name} on Wikipedia (opens in a new tab)",
+        "audioRecordingFor": "Audio recording and spectrogram for {name}",
+        "metadata": "Detection metadata",
+        "weatherConditions": "Weather conditions at time of detection",
+        "comments": "Detection comments",
+        "commentText": "Comment text",
+        "commentTimestamp": "Comment timestamp",
+        "mainRegion": "Detection details",
+        "tabsHeading": "Detection information tabs",
+        "tabList": "Detection details tabs"
       },
       "nav": {
         "label": "Detection navigation",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Loading {count} results...",
       "thumbnailLoading": "Loading {species} thumbnail...",
       "thumbnailLoaded": "{species} thumbnail loaded",
-      "resultsPerPage": "Results per page"
+      "resultsPerPage": "Results per page",
+      "error": "Error loading detection: {error}"
     },
     "errors": {
       "notFound": "Detection not found. It may have been deleted or the ID is incorrect.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Failed to load detection (Error {status}). Please try refreshing the page.",
       "noIdProvided": "No detection ID provided.",
       "fetchFailed": "Failed to fetch detections"
+    },
+    "history": {
+      "title": "Detection History"
+    },
+    "notes": {
+      "noComments": "No comments or notes for this detection.",
+      "title": "Notes & Comments"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Rare",
         "very_rare": "Very Rare",
         "unknown": "Unknown"
-      }
+      },
+      "basedOnLocation": "Based on location: {latitude}, {longitude}",
+      "title": "Species Rarity"
     },
     "taxonomy": {
       "hierarchy": "Taxonomic Classification",
@@ -1338,7 +1368,8 @@
         "family": "Family",
         "genus": "Genus",
         "species": "Species"
-      }
+      },
+      "subspecies": "Subspecies"
     },
     "synonyms": {
       "tabLabel": "Taxonomy Synonyms",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "New species",
       "newThisYear": "First this year",
-      "newThisSeason": "First this season"
+      "newThisSeason": "First this season",
+      "daysSinceFirst": "Days since first seen"
     }
   },
   "spectrogram": {

@@ -35,7 +35,8 @@
     "actions": {
       "download": "Scarica",
       "play": "Riproduci",
-      "view": "Vedi"
+      "view": "Vedi",
+      "review": "Revisiona"
     },
     "buttons": {
       "save": "Salva modifiche",
@@ -186,7 +187,13 @@
         "hideComment": "Nascondi commento",
         "commentPlaceholder": "Aggiungi un commento su questo rilevamento...",
         "commentCount": "({chars} caratteri)",
-        "saveReview": "Salva revisione"
+        "saveReview": "Salva revisione",
+        "chars": "caratteri",
+        "commentsLabel": "Commenti",
+        "currentStatusTitle": "Stato attuale",
+        "detectionStatusTitle": "Stato rilevamento",
+        "lockLabel": "Stato blocco",
+        "reviewLabel": "Stato revisione"
       },
       "errors": {
         "saveFailed": "Impossibile salvare la revisione. Riprova.",
@@ -995,7 +1002,20 @@
         "scientificName": "Nome scientifico",
         "classificationBadges": "Badge di classificazione della specie",
         "confidence": "Confidenza del rilevamento {confidence}%",
-        "speciesHeadingSuffix": "dettagli del rilevamento"
+        "speciesHeadingSuffix": "dettagli del rilevamento",
+        "downloadAudioClip": "Scarica clip audio per il rilevamento {name}",
+        "compareSounds": "Ascolta le registrazioni di identificazione per {name} su All About Birds (si apre in una nuova scheda)",
+        "viewOnAllAboutBirds": "Visualizza {name} su All About Birds (si apre in una nuova scheda)",
+        "viewOnWikipedia": "Visualizza {name} su Wikipedia (si apre in una nuova scheda)",
+        "audioRecordingFor": "Registrazione audio e spettrogramma per {name}",
+        "metadata": "Metadati del rilevamento",
+        "weatherConditions": "Condizioni meteo al momento del rilevamento",
+        "comments": "Commenti del rilevamento",
+        "commentText": "Testo del commento",
+        "commentTimestamp": "Data e ora del commento",
+        "mainRegion": "Dettagli del rilevamento",
+        "tabsHeading": "Schede informazioni rilevamento",
+        "tabList": "Schede dettagli rilevamento"
       },
       "nav": {
         "label": "Navigazione rilevamenti",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Caricamento di {count} risultati...",
       "thumbnailLoading": "Caricamento miniatura di {species}...",
       "thumbnailLoaded": "Miniatura di {species} caricata",
-      "resultsPerPage": "Risultati per pagina"
+      "resultsPerPage": "Risultati per pagina",
+      "error": "Errore caricamento rilevamento: {error}"
     },
     "errors": {
       "notFound": "Rilevamento non trovato. Potrebbe essere stato eliminato o l'ID non è corretto.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Impossibile caricare il rilevamento (Errore {status}). Prova ad aggiornare la pagina.",
       "noIdProvided": "Nessun ID di rilevamento fornito.",
       "fetchFailed": "Recupero dei rilevamenti non riuscito"
+    },
+    "history": {
+      "title": "Cronologia Rilevamento"
+    },
+    "notes": {
+      "noComments": "Nessun commento o nota per questo rilevamento.",
+      "title": "Note e Commenti"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Raro",
         "very_rare": "Molto raro",
         "unknown": "Sconosciuto"
-      }
+      },
+      "basedOnLocation": "Basato sulla posizione: {latitude}, {longitude}",
+      "title": "Rarità Specie"
     },
     "taxonomy": {
       "hierarchy": "Classificazione Tassonomica",
@@ -1338,7 +1368,8 @@
         "family": "Famiglia",
         "genus": "Genere",
         "species": "Specie"
-      }
+      },
+      "subspecies": "Sottospecie"
     },
     "synonyms": {
       "tabLabel": "Sinonimi tassonomici",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Nuova specie",
       "newThisYear": "Prima volta quest'anno",
-      "newThisSeason": "Prima volta questa stagione"
+      "newThisSeason": "Prima volta questa stagione",
+      "daysSinceFirst": "Giorni dalla prima osservazione"
     }
   },
   "spectrogram": {

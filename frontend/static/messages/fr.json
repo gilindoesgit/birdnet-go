@@ -35,7 +35,8 @@
     "actions": {
       "download": "Télécharger",
       "play": "Lire",
-      "view": "Voir"
+      "view": "Voir",
+      "review": "Réviser"
     },
     "buttons": {
       "save": "Enregistrer les modifications",
@@ -186,7 +187,13 @@
         "hideComment": "Masquer le commentaire",
         "commentPlaceholder": "Ajoutez un commentaire à propos de cette détection...",
         "commentCount": "({chars} caractères)",
-        "saveReview": "Enregistrer l'examen"
+        "saveReview": "Enregistrer l'examen",
+        "chars": "caractères",
+        "commentsLabel": "Commentaires",
+        "currentStatusTitle": "Statut actuel",
+        "detectionStatusTitle": "Statut de détection",
+        "lockLabel": "Statut de verrouillage",
+        "reviewLabel": "Statut d'examen"
       },
       "errors": {
         "saveFailed": "Échec de l'enregistrement de l'examen. Veuillez réessayer.",
@@ -995,7 +1002,20 @@
         "scientificName": "Nom scientifique",
         "classificationBadges": "Badges de classification de l'espèce",
         "confidence": "Confiance de détection {confidence}%",
-        "speciesHeadingSuffix": "détails de détection"
+        "speciesHeadingSuffix": "détails de détection",
+        "downloadAudioClip": "Télécharger le clip audio pour la détection {name}",
+        "compareSounds": "Écouter les enregistrements d'identification de {name} sur All About Birds (ouvre un nouvel onglet)",
+        "viewOnAllAboutBirds": "Voir {name} sur All About Birds (ouvre un nouvel onglet)",
+        "viewOnWikipedia": "Voir {name} sur Wikipédia (ouvre un nouvel onglet)",
+        "audioRecordingFor": "Enregistrement audio et spectrogramme pour {name}",
+        "metadata": "Métadonnées de détection",
+        "weatherConditions": "Conditions météo au moment de la détection",
+        "comments": "Commentaires de la détection",
+        "commentText": "Texte du commentaire",
+        "commentTimestamp": "Horodatage du commentaire",
+        "mainRegion": "Détails de détection",
+        "tabsHeading": "Onglets d'informations de détection",
+        "tabList": "Onglets des détails de détection"
       },
       "nav": {
         "label": "Navigation dans les détections",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Chargement de {count} résultats...",
       "thumbnailLoading": "Chargement de la miniature de {species}...",
       "thumbnailLoaded": "Miniature de {species} chargée",
-      "resultsPerPage": "Résultats par page"
+      "resultsPerPage": "Résultats par page",
+      "error": "Erreur lors du chargement de la détection : {error}"
     },
     "errors": {
       "notFound": "Détection introuvable. Elle a peut-être été supprimée ou l'identifiant est incorrect.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Échec du chargement de la détection (Erreur {status}). Veuillez actualiser la page.",
       "noIdProvided": "Aucun identifiant de détection fourni.",
       "fetchFailed": "Échec de la récupération des détections"
+    },
+    "history": {
+      "title": "Historique de détection"
+    },
+    "notes": {
+      "noComments": "Aucun commentaire ou note pour cette détection.",
+      "title": "Notes et commentaires"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Rare",
         "very_rare": "Très rare",
         "unknown": "Inconnu"
-      }
+      },
+      "basedOnLocation": "Basé sur l'emplacement : {latitude}, {longitude}",
+      "title": "Rareté de l'espèce"
     },
     "taxonomy": {
       "hierarchy": "Classification taxonomique",
@@ -1338,7 +1368,8 @@
         "family": "Famille",
         "genus": "Genre",
         "species": "Espèce"
-      }
+      },
+      "subspecies": "Sous-espèces"
     },
     "synonyms": {
       "tabLabel": "Synonymes taxonomiques",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Nouvelle espèce",
       "newThisYear": "Première fois cette année",
-      "newThisSeason": "Première fois cette saison"
+      "newThisSeason": "Première fois cette saison",
+      "daysSinceFirst": "Jours depuis la première détection"
     }
   },
   "spectrogram": {

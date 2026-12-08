@@ -35,7 +35,8 @@
     "actions": {
       "download": "Last ned",
       "play": "Spill av",
-      "view": "Vis"
+      "view": "Vis",
+      "review": "Gjennomgå"
     },
     "buttons": {
       "save": "Lagre endringer",
@@ -186,7 +187,13 @@
         "hideComment": "Skjul kommentar",
         "commentPlaceholder": "Legg til en kommentar om denne registreringen...",
         "commentCount": "({chars} tegn)",
-        "saveReview": "Lagre gjennomgang"
+        "saveReview": "Lagre gjennomgang",
+        "chars": "tegn",
+        "commentsLabel": "Kommentarer",
+        "currentStatusTitle": "Nåværende status",
+        "detectionStatusTitle": "Registreringsstatus",
+        "lockLabel": "Låsestatus",
+        "reviewLabel": "Gjennomgangsstatus"
       },
       "errors": {
         "saveFailed": "Lagring av gjennomgang mislyktes. Prøv igjen.",
@@ -995,7 +1002,20 @@
         "scientificName": "Vitenskapelig navn",
         "classificationBadges": "Merker for artsklassifisering",
         "confidence": "Registreringssikkerhet {confidence}%",
-        "speciesHeadingSuffix": "registreringsdetaljer"
+        "speciesHeadingSuffix": "registreringsdetaljer",
+        "downloadAudioClip": "Last ned lydklipp for {name}-deteksjon",
+        "compareSounds": "Lytt til identifikasjonsopptak for {name} på All About Birds (åpnes i en ny fane)",
+        "viewOnAllAboutBirds": "Vis {name} på All About Birds (åpnes i en ny fane)",
+        "viewOnWikipedia": "Vis {name} på Wikipedia (åpnes i en ny fane)",
+        "audioRecordingFor": "Lydopptak og spektrogram for {name}",
+        "metadata": "Registreringsmetadata",
+        "weatherConditions": "Værforhold på registreringstidspunktet",
+        "comments": "Kommentarer til registreringen",
+        "commentText": "Kommentartekst",
+        "commentTimestamp": "Tidsstempel for kommentar",
+        "mainRegion": "Registreringsdetaljer",
+        "tabsHeading": "Faner med registreringsinformasjon",
+        "tabList": "Faner for registreringsdetaljer"
       },
       "nav": {
         "label": "Registreringsnavigasjon",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Laster {count} resultater...",
       "thumbnailLoading": "Laster miniatyrbilde for {species}...",
       "thumbnailLoaded": "Miniatyrbilde for {species} lastet",
-      "resultsPerPage": "Resultater per side"
+      "resultsPerPage": "Resultater per side",
+      "error": "Feil ved lasting av registrering: {error}"
     },
     "errors": {
       "notFound": "Registrering ikke funnet. Den kan ha blitt slettet eller ID-en er feil.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Innlasting av registrering mislyktes (feil {status}). Prøv å oppdatere siden.",
       "noIdProvided": "Ingen registrerings-ID oppgitt.",
       "fetchFailed": "Henting av registreringer mislyktes"
+    },
+    "history": {
+      "title": "Registreringshistorikk"
+    },
+    "notes": {
+      "noComments": "Ingen kommentarer eller notater for denne registreringen.",
+      "title": "Notater og kommentarer"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Sjelden",
         "very_rare": "Svært sjelden",
         "unknown": "Ukjent"
-      }
+      },
+      "basedOnLocation": "Basert på posisjon: {latitude}, {longitude}",
+      "title": "Sjeldenhetsgrad"
     },
     "taxonomy": {
       "hierarchy": "Taksonomisk klassifisering",
@@ -1338,7 +1368,8 @@
         "family": "Familie",
         "genus": "Slekt",
         "species": "Art"
-      }
+      },
+      "subspecies": "Underart"
     },
     "synonyms": {
       "tabLabel": "Taksonomiske synonymer",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Ny art",
       "newThisYear": "Første gang i år",
-      "newThisSeason": "Første gang denne sesongen"
+      "newThisSeason": "Første gang denne sesongen",
+      "daysSinceFirst": "Dager siden første observasjon"
     }
   },
   "spectrogram": {

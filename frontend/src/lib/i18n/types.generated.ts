@@ -45,6 +45,7 @@ export type TranslationKey =
   | 'common.actions.download'
   | 'common.actions.play'
   | 'common.actions.view'
+  | 'common.actions.review'
   | 'common.buttons.save'
   | 'common.buttons.reset'
   | 'common.buttons.delete'
@@ -171,6 +172,12 @@ export type TranslationKey =
   | 'common.review.form.commentPlaceholder'
   | 'common.review.form.commentCount' // params: chars
   | 'common.review.form.saveReview'
+  | 'common.review.form.chars'
+  | 'common.review.form.commentsLabel'
+  | 'common.review.form.currentStatusTitle'
+  | 'common.review.form.detectionStatusTitle'
+  | 'common.review.form.lockLabel'
+  | 'common.review.form.reviewLabel'
   | 'common.review.errors.saveFailed'
   | 'common.review.errors.noAudio'
   | 'common.review.errors.commentFailed'
@@ -788,6 +795,19 @@ export type TranslationKey =
   | 'detections.detail.aria.classificationBadges'
   | 'detections.detail.aria.confidence' // params: confidence
   | 'detections.detail.aria.speciesHeadingSuffix'
+  | 'detections.detail.aria.downloadAudioClip' // params: name
+  | 'detections.detail.aria.compareSounds' // params: name
+  | 'detections.detail.aria.viewOnAllAboutBirds' // params: name
+  | 'detections.detail.aria.viewOnWikipedia' // params: name
+  | 'detections.detail.aria.audioRecordingFor' // params: name
+  | 'detections.detail.aria.metadata'
+  | 'detections.detail.aria.weatherConditions'
+  | 'detections.detail.aria.comments'
+  | 'detections.detail.aria.commentText'
+  | 'detections.detail.aria.commentTimestamp'
+  | 'detections.detail.aria.mainRegion'
+  | 'detections.detail.aria.tabsHeading'
+  | 'detections.detail.aria.tabList'
   | 'detections.detail.nav.label'
   | 'detections.detail.nav.back'
   | 'detections.detail.nav.allGroup'
@@ -1041,6 +1061,7 @@ export type TranslationKey =
   | 'detections.aria.thumbnailLoading' // params: species
   | 'detections.aria.thumbnailLoaded' // params: species
   | 'detections.aria.resultsPerPage'
+  | 'detections.aria.error' // params: error
   | 'detections.errors.notFound'
   | 'detections.errors.noPermission'
   | 'detections.errors.loginRequired'
@@ -1048,6 +1069,9 @@ export type TranslationKey =
   | 'detections.errors.loadFailed' // params: status
   | 'detections.errors.noIdProvided'
   | 'detections.errors.fetchFailed'
+  | 'detections.history.title'
+  | 'detections.notes.noComments'
+  | 'detections.notes.title'
   | 'species.rarity.score'
   | 'species.rarity.statuses.very_common'
   | 'species.rarity.statuses.common'
@@ -1055,6 +1079,8 @@ export type TranslationKey =
   | 'species.rarity.statuses.rare'
   | 'species.rarity.statuses.very_rare'
   | 'species.rarity.statuses.unknown'
+  | 'species.rarity.basedOnLocation' // params: latitude, longitude
+  | 'species.rarity.title'
   | 'species.taxonomy.hierarchy'
   | 'species.taxonomy.noData'
   | 'species.taxonomy.labels.kingdom'
@@ -1064,6 +1090,7 @@ export type TranslationKey =
   | 'species.taxonomy.labels.family'
   | 'species.taxonomy.labels.genus'
   | 'species.taxonomy.labels.species'
+  | 'species.taxonomy.subspecies'
   | 'species.synonyms.tabLabel'
   | 'species.synonyms.description'
   | 'species.synonyms.birdnetName'
@@ -1076,6 +1103,7 @@ export type TranslationKey =
   | 'species.tracking.newSpecies'
   | 'species.tracking.newThisYear'
   | 'species.tracking.newThisSeason'
+  | 'species.tracking.daysSinceFirst'
   | 'spectrogram.controls.frequencyRange'
   | 'spectrogram.controls.colorMap'
   | 'spectrogram.controls.gain'
@@ -5049,6 +5077,11 @@ export type TranslationParams = {
   'detections.detail.species.searchHintRange': { count: string | number };
   'detections.detail.species.searchHintAll': { count: string | number };
   'detections.detail.aria.confidence': { confidence: string | number };
+  'detections.detail.aria.downloadAudioClip': { name: string | number };
+  'detections.detail.aria.compareSounds': { name: string | number };
+  'detections.detail.aria.viewOnAllAboutBirds': { name: string | number };
+  'detections.detail.aria.viewOnWikipedia': { name: string | number };
+  'detections.detail.aria.audioRecordingFor': { name: string | number };
   'detections.detail.nav.speciesGroup': { species: string | number };
   'detections.detail.nav.olderSpecies': { species: string | number };
   'detections.detail.nav.noOlderSpecies': { species: string | number };
@@ -5117,7 +5150,9 @@ export type TranslationParams = {
   'detections.aria.loadingResults': { count: string | number };
   'detections.aria.thumbnailLoading': { species: string | number };
   'detections.aria.thumbnailLoaded': { species: string | number };
+  'detections.aria.error': { error: string | number };
   'detections.errors.loadFailed': { status: string | number };
+  'species.rarity.basedOnLocation': { latitude: string | number; longitude: string | number };
   'spectrogram.gain.level': { value: string | number };
   'system.systemInfo.temperatureValue': { temp: string | number };
   'system.errors.systemInfo': { error: string | number };

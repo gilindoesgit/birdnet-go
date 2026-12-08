@@ -35,7 +35,8 @@
     "actions": {
       "download": "Herunterladen",
       "play": "Abspielen",
-      "view": "Ansehen"
+      "view": "Ansehen",
+      "review": "Überprüfen"
     },
     "buttons": {
       "save": "Änderungen speichern",
@@ -186,7 +187,13 @@
         "hideComment": "Kommentar ausblenden",
         "commentPlaceholder": "Fügen Sie einen Kommentar zu dieser Erkennung hinzu...",
         "commentCount": "({chars} Zeichen)",
-        "saveReview": "Überprüfung speichern"
+        "saveReview": "Überprüfung speichern",
+        "chars": "Zeichen",
+        "commentsLabel": "Kommentare",
+        "currentStatusTitle": "Aktueller Status",
+        "detectionStatusTitle": "Erkennungsstatus",
+        "lockLabel": "Sperrstatus",
+        "reviewLabel": "Überprüfungsstatus"
       },
       "errors": {
         "saveFailed": "Fehler beim Speichern der Überprüfung. Bitte versuchen Sie es erneut.",
@@ -995,7 +1002,20 @@
         "scientificName": "Wissenschaftlicher Name",
         "classificationBadges": "Badges zur Artklassifizierung",
         "confidence": "Erkennungskonfidenz {confidence}%",
-        "speciesHeadingSuffix": "Erkennungsdetails"
+        "speciesHeadingSuffix": "Erkennungsdetails",
+        "downloadAudioClip": "Audioclip für {name}-Erkennung herunterladen",
+        "compareSounds": "Bestimmungsaufnahmen für {name} auf All About Birds anhören (öffnet in einem neuen Tab)",
+        "viewOnAllAboutBirds": "{name} auf All About Birds ansehen (öffnet in einem neuen Tab)",
+        "viewOnWikipedia": "{name} auf Wikipedia ansehen (öffnet in einem neuen Tab)",
+        "audioRecordingFor": "Audioaufnahme und Spektrogramm für {name}",
+        "metadata": "Erkennungsmetadaten",
+        "weatherConditions": "Wetterbedingungen zum Zeitpunkt der Erkennung",
+        "comments": "Kommentare zur Erkennung",
+        "commentText": "Kommentartext",
+        "commentTimestamp": "Zeitstempel des Kommentars",
+        "mainRegion": "Erkennungsdetails",
+        "tabsHeading": "Registerkarten mit Erkennungsinformationen",
+        "tabList": "Registerkarten der Erkennungsdetails"
       },
       "nav": {
         "label": "Erkennungsnavigation",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Lade {count} Ergebnisse...",
       "thumbnailLoading": "Lade Vorschaubild von {species}...",
       "thumbnailLoaded": "Vorschaubild von {species} geladen",
-      "resultsPerPage": "Ergebnisse pro Seite"
+      "resultsPerPage": "Ergebnisse pro Seite",
+      "error": "Fehler beim Laden der Erkennung: {error}"
     },
     "errors": {
       "notFound": "Erkennung nicht gefunden. Sie wurde möglicherweise gelöscht oder die ID ist falsch.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Fehler beim Laden der Erkennung (Fehler {status}). Bitte aktualisieren Sie die Seite.",
       "noIdProvided": "Keine Erkennungs-ID angegeben.",
       "fetchFailed": "Erkennungen konnten nicht abgerufen werden"
+    },
+    "history": {
+      "title": "Erkennungsverlauf"
+    },
+    "notes": {
+      "noComments": "Keine Kommentare oder Notizen für diese Erkennung.",
+      "title": "Notizen & Kommentare"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Selten",
         "very_rare": "Sehr selten",
         "unknown": "Unbekannt"
-      }
+      },
+      "basedOnLocation": "Basierend auf Standort: {latitude}, {longitude}",
+      "title": "Seltenheit der Art"
     },
     "taxonomy": {
       "hierarchy": "Taxonomische Klassifizierung",
@@ -1338,7 +1368,8 @@
         "family": "Familie",
         "genus": "Gattung",
         "species": "Art"
-      }
+      },
+      "subspecies": "Unterarten"
     },
     "synonyms": {
       "tabLabel": "Taxonomie-Synonyme",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Neue Art",
       "newThisYear": "Erste Beobachtung dieses Jahr",
-      "newThisSeason": "Erste Beobachtung diese Saison"
+      "newThisSeason": "Erste Beobachtung diese Saison",
+      "daysSinceFirst": "Tage seit erster Beobachtung"
     }
   },
   "spectrogram": {

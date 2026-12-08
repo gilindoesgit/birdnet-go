@@ -35,7 +35,8 @@
     "actions": {
       "download": "Lejupielādēt",
       "play": "Atskaņot",
-      "view": "Skatīt"
+      "view": "Skatīt",
+      "review": "Pārskatīt"
     },
     "buttons": {
       "save": "Saglabāt izmaiņas",
@@ -186,7 +187,13 @@
         "hideComment": "Slēpt komentāru",
         "commentPlaceholder": "Pievienojiet komentāru par šo noteikšanu...",
         "commentCount": "({chars} rakstzīmes)",
-        "saveReview": "Saglabāt pārskatīšanu"
+        "saveReview": "Saglabāt pārskatīšanu",
+        "chars": "rakstzīmes",
+        "commentsLabel": "Komentāri",
+        "currentStatusTitle": "Pašreizējais statuss",
+        "detectionStatusTitle": "Noteikšanas statuss",
+        "lockLabel": "Bloķēšanas statuss",
+        "reviewLabel": "Pārskatīšanas statuss"
       },
       "errors": {
         "saveFailed": "Neizdevās saglabāt pārskatīšanu. Lūdzu, mēģiniet vēlreiz.",
@@ -995,7 +1002,20 @@
         "scientificName": "Zinātniskais nosaukums",
         "classificationBadges": "Sugas klasifikācijas nozīmītes",
         "confidence": "Atklāšanas ticamība {confidence}%",
-        "speciesHeadingSuffix": "atklāšanas informācija"
+        "speciesHeadingSuffix": "atklāšanas informācija",
+        "downloadAudioClip": "Lejupielādēt audio fragmentu {name} noteikšanai",
+        "compareSounds": "Klausīties {name} noteikšanas ierakstus vietnē All About Birds (atveras jaunā cilnē)",
+        "viewOnAllAboutBirds": "Skatīt {name} vietnē All About Birds (atveras jaunā cilnē)",
+        "viewOnWikipedia": "Skatīt {name} Vikipēdijā (atveras jaunā cilnē)",
+        "audioRecordingFor": "Audio ieraksts un spektrogramma {name}",
+        "metadata": "Atklāšanas metadati",
+        "weatherConditions": "Laikapstākļi atklāšanas brīdī",
+        "comments": "Atklāšanas komentāri",
+        "commentText": "Komentāra teksts",
+        "commentTimestamp": "Komentāra laika zīmogs",
+        "mainRegion": "Atklāšanas informācija",
+        "tabsHeading": "Atklāšanas informācijas cilnes",
+        "tabList": "Atklāšanas detaļu cilnes"
       },
       "nav": {
         "label": "Noteikšanu navigācija",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Ielādē {count} rezultātus...",
       "thumbnailLoading": "Ielādē {species} sīktēlu...",
       "thumbnailLoaded": "Sīktēls {species} ielādēts",
-      "resultsPerPage": "Rezultāti lapā"
+      "resultsPerPage": "Rezultāti lapā",
+      "error": "Kļūda, ielādējot atklāšanu: {error}"
     },
     "errors": {
       "notFound": "Atklāšana nav atrasta. Tā, iespējams, ir dzēsta vai ID ir nepareizs.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Neizdevās ielādēt atklāšanu (kļūda {status}). Lūdzu, mēģiniet atjaunināt lapu.",
       "noIdProvided": "Nav norādīts atklāšanas ID.",
       "fetchFailed": "Neizdevās ielādēt atklāšanas"
+    },
+    "history": {
+      "title": "Atklāšanu vēsture"
+    },
+    "notes": {
+      "noComments": "Šai atklāšanai nav komentāru vai piezīmju.",
+      "title": "Piezīmes un komentāri"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Reta",
         "very_rare": "Ļoti reta",
         "unknown": "Nezināma"
-      }
+      },
+      "basedOnLocation": "Pamatojoties uz atrašanās vietu: {latitude}, {longitude}",
+      "title": "Sugas retums"
     },
     "taxonomy": {
       "hierarchy": "Taksonomiskā klasifikācija",
@@ -1338,7 +1368,8 @@
         "family": "Dzimta",
         "genus": "Ģints",
         "species": "Suga"
-      }
+      },
+      "subspecies": "Pasugas"
     },
     "synonyms": {
       "tabLabel": "Taksonomijas sinonīmi",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Jauna suga",
       "newThisYear": "Pirmā šogad",
-      "newThisSeason": "Pirmā šosezon"
+      "newThisSeason": "Pirmā šosezon",
+      "daysSinceFirst": "Dienas kopš pirmās novērošanas"
     }
   },
   "spectrogram": {

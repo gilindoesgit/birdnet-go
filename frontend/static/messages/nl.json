@@ -35,7 +35,8 @@
     "actions": {
       "download": "Ophalen",
       "play": "Afspelen",
-      "view": "Bekijken"
+      "view": "Bekijken",
+      "review": "Beoordeling"
     },
     "buttons": {
       "save": "Bewaar",
@@ -186,7 +187,13 @@
         "hideComment": "Notitie verbergen",
         "commentPlaceholder": "Notitie m.b.t. deze herkenning toevoegen ...",
         "commentCount": "({chars} tekens)",
-        "saveReview": "Beoordeling bewaren"
+        "saveReview": "Beoordeling bewaren",
+        "chars": "tekens",
+        "commentsLabel": "Notitie",
+        "currentStatusTitle": "Status momenteel",
+        "detectionStatusTitle": "Status herkenning",
+        "lockLabel": "Status vergrendeling",
+        "reviewLabel": "Status beoordeling"
       },
       "errors": {
         "saveFailed": "Beoordeling bewaren mislukt. Probeer het opnieuw.",
@@ -995,7 +1002,20 @@
         "scientificName": "Wetenschappelijke naam",
         "classificationBadges": "Soortclassificatie-badges",
         "confidence": "Betrouwbaarheid herkenning {confidence}%",
-        "speciesHeadingSuffix": "herkenningsdetails"
+        "speciesHeadingSuffix": "herkenningsdetails",
+        "downloadAudioClip": "Audiofragment downloaden voor {name} detectie",
+        "compareSounds": "Luister naar determinatieopnames voor {name} op All About Birds (opent in een nieuw tabblad)",
+        "viewOnAllAboutBirds": "Bekijk {name} op All About Birds (opent in een nieuw tabblad)",
+        "viewOnWikipedia": "Bekijk {name} op Wikipedia (opent in een nieuw tabblad)",
+        "audioRecordingFor": "Geluidsopname en spectrogram voor {name}",
+        "metadata": "Meta informatie herkenning",
+        "weatherConditions": "Weersomstandigheden op het moment van herkenning",
+        "comments": "Notities bij herkenning",
+        "commentText": "Notitietekst",
+        "commentTimestamp": "Tijdstempel van notitie",
+        "mainRegion": "Herkenningsdetails",
+        "tabsHeading": "Tabbladen met herkenningsinformatie",
+        "tabList": "Tabbladen met herkenningsdetails"
       },
       "nav": {
         "label": "Detectienavigatie",
@@ -1303,7 +1323,8 @@
       "loadingResults": "{count} resultaten laden...",
       "thumbnailLoading": "{species} miniatuur laden...",
       "thumbnailLoaded": "Miniatuur van {species} geladen",
-      "resultsPerPage": "Resultaten per pagina"
+      "resultsPerPage": "Resultaten per pagina",
+      "error": "Fout bij het laden van herkenning: {error}"
     },
     "errors": {
       "notFound": "Detectie niet gevonden. Deze is mogelijk verwijderd of de ID is onjuist.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Kon detectie niet laden (Fout {status}). Ververs de pagina.",
       "noIdProvided": "Geen detectie-ID opgegeven.",
       "fetchFailed": "Detecties konden niet worden opgehaald"
+    },
+    "history": {
+      "title": "Herkennings geschiedenis"
+    },
+    "notes": {
+      "noComments": "Geen notities of aantekeningen voor deze herkenning.",
+      "title": "Notities & Aantekeningen"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Zeldzaam",
         "very_rare": "Zeer zeldzaam",
         "unknown": "Onbekend"
-      }
+      },
+      "basedOnLocation": "Gebaseerd op locatie: {latitude}, {longitude}",
+      "title": "Soort zeldzaamheid"
     },
     "taxonomy": {
       "hierarchy": "Taxonomische klassificatie",
@@ -1338,7 +1368,8 @@
         "family": "Familie",
         "genus": "Geslacht",
         "species": "Soort"
-      }
+      },
+      "subspecies": "Ondersoort"
     },
     "synonyms": {
       "tabLabel": "Taxonomie-synoniemen",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Nieuwe soort",
       "newThisYear": "Eerste keer dit jaar",
-      "newThisSeason": "Eerste keer dit seizoen"
+      "newThisSeason": "Eerste keer dit seizoen",
+      "daysSinceFirst": "Dagen sinds eerste waarneming"
     }
   },
   "spectrogram": {

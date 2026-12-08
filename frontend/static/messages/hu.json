@@ -35,7 +35,8 @@
     "actions": {
       "download": "Letöltés",
       "play": "Lejátszás",
-      "view": "Megtekintés"
+      "view": "Megtekintés",
+      "review": "Áttekintés"
     },
     "buttons": {
       "save": "Módosítások mentése",
@@ -186,7 +187,13 @@
         "hideComment": "Megjegyzés elrejtése",
         "commentPlaceholder": "Adjon hozzá egy megjegyzést ehhez az észleléshez...",
         "commentCount": "({chars} karakter)",
-        "saveReview": "Áttekintés mentése"
+        "saveReview": "Áttekintés mentése",
+        "chars": "karakter",
+        "commentsLabel": "Megjegyzések",
+        "currentStatusTitle": "Jelenlegi állapot",
+        "detectionStatusTitle": "Észlelés állapota",
+        "lockLabel": "Zárolás állapota",
+        "reviewLabel": "Áttekintés állapota"
       },
       "errors": {
         "saveFailed": "Az áttekintés mentése sikertelen. Próbálja újra.",
@@ -995,7 +1002,20 @@
         "scientificName": "Tudományos név",
         "classificationBadges": "Faj besorolási jelvények",
         "confidence": "Észlelés megbízhatósága {confidence}%",
-        "speciesHeadingSuffix": "észlelés részletei"
+        "speciesHeadingSuffix": "észlelés részletei",
+        "downloadAudioClip": "Hangklip letöltése: {name} észleléshez",
+        "compareSounds": "Hallgassa meg a(z) {name} azonosító felvételeit az All About Birds oldalon (új lapon nyílik meg)",
+        "viewOnAllAboutBirds": "{name} megtekintése az All About Birds oldalon (új lapon nyílik meg)",
+        "viewOnWikipedia": "{name} megtekintése a Wikipédián (új lapon nyílik meg)",
+        "audioRecordingFor": "Hangfelvétel és spektrogram: {name}",
+        "metadata": "Észlelés metaadatok",
+        "weatherConditions": "Időjárási viszonyok az észlelés idején",
+        "comments": "Észlelés megjegyzései",
+        "commentText": "Megjegyzés szövege",
+        "commentTimestamp": "Megjegyzés időbélyege",
+        "mainRegion": "Észlelés részletei",
+        "tabsHeading": "Észlelési információk lapjai",
+        "tabList": "Észlelés részleteinek lapjai"
       },
       "nav": {
         "label": "Észlelés navigáció",
@@ -1303,7 +1323,8 @@
       "loadingResults": "{count} eredmény betöltése...",
       "thumbnailLoading": "{species} bélyegkép betöltése...",
       "thumbnailLoaded": "{species} bélyegkép betöltve",
-      "resultsPerPage": "Találatok oldalanként"
+      "resultsPerPage": "Találatok oldalanként",
+      "error": "Hiba az észlelés betöltésekor: {error}"
     },
     "errors": {
       "notFound": "Az észlelés nem található. Lehet, hogy törölték vagy az ID hibás.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Az észlelés betöltése sikertelen ({status} hiba). Próbálja frissíteni az oldalt.",
       "noIdProvided": "Nincs megadva észlelés ID.",
       "fetchFailed": "Az észlelések betöltése sikertelen"
+    },
+    "history": {
+      "title": "Észlelés előzmények"
+    },
+    "notes": {
+      "noComments": "Nincs komment vagy megjegyzés ehhez az észleléshez.",
+      "title": "Megjegyzések és kommentek"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Nagyon ritka",
         "very_rare": "Rendkívül ritka",
         "unknown": "Ismeretlen"
-      }
+      },
+      "basedOnLocation": "Helyszín alapján: {latitude}, {longitude}",
+      "title": "Faj ritkasága"
     },
     "taxonomy": {
       "hierarchy": "Taxonómiai besorolás",
@@ -1338,7 +1368,8 @@
         "family": "Család",
         "genus": "Nemzetség",
         "species": "Faj"
-      }
+      },
+      "subspecies": "Alfajok"
     },
     "synonyms": {
       "tabLabel": "Taxonómia szinonimák",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Új faj",
       "newThisYear": "Első az idén",
-      "newThisSeason": "Első ebben az évszakban"
+      "newThisSeason": "Első ebben az évszakban",
+      "daysSinceFirst": "Napok az első észlelés óta"
     }
   },
   "spectrogram": {

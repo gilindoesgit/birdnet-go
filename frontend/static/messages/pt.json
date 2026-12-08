@@ -35,7 +35,8 @@
     "actions": {
       "download": "Baixar",
       "play": "Reproduzir",
-      "view": "Ver"
+      "view": "Ver",
+      "review": "Revisar"
     },
     "buttons": {
       "save": "Salvar alterações",
@@ -186,7 +187,13 @@
         "hideComment": "Ocultar comentário",
         "commentPlaceholder": "Adicione um comentário sobre esta detecção...",
         "commentCount": "({chars} caracteres)",
-        "saveReview": "Salvar revisão"
+        "saveReview": "Salvar revisão",
+        "chars": "caracteres",
+        "commentsLabel": "Comentários",
+        "currentStatusTitle": "Status atual",
+        "detectionStatusTitle": "Status da detecção",
+        "lockLabel": "Status de bloqueio",
+        "reviewLabel": "Status de revisão"
       },
       "errors": {
         "saveFailed": "Falha ao salvar revisão. Por favor, tente novamente.",
@@ -995,7 +1002,20 @@
         "scientificName": "Nome científico",
         "classificationBadges": "Distintivos de classificação da espécie",
         "confidence": "Confiança da detecção {confidence}%",
-        "speciesHeadingSuffix": "detalhes de detecção"
+        "speciesHeadingSuffix": "detalhes de detecção",
+        "downloadAudioClip": "Baixar clipe de áudio para a detecção de {name}",
+        "compareSounds": "Ouvir gravações de identificação de {name} no All About Birds (abre numa nova aba)",
+        "viewOnAllAboutBirds": "Ver {name} no All About Birds (abre numa nova aba)",
+        "viewOnWikipedia": "Ver {name} na Wikipédia (abre numa nova aba)",
+        "audioRecordingFor": "Gravação de áudio e espectrograma para {name}",
+        "metadata": "Metadados da detecção",
+        "weatherConditions": "Condições meteorológicas no momento da detecção",
+        "comments": "Comentários da detecção",
+        "commentText": "Texto do comentário",
+        "commentTimestamp": "Data e hora do comentário",
+        "mainRegion": "Detalhes de detecção",
+        "tabsHeading": "Abas de informação da detecção",
+        "tabList": "Abas de detalhes da detecção"
       },
       "nav": {
         "label": "Navegação de detecções",
@@ -1303,7 +1323,8 @@
       "loadingResults": "Carregando {count} resultados...",
       "thumbnailLoading": "Carregando miniatura de {species}...",
       "thumbnailLoaded": "Miniatura de {species} carregada",
-      "resultsPerPage": "Resultados por página"
+      "resultsPerPage": "Resultados por página",
+      "error": "Erro ao carregar detecção: {error}"
     },
     "errors": {
       "notFound": "Detecção não encontrada. Pode ter sido excluída ou o ID está incorreto.",
@@ -1313,6 +1334,13 @@
       "loadFailed": "Falha ao carregar detecção (Erro {status}). Atualize a página.",
       "noIdProvided": "ID da detecção não fornecido.",
       "fetchFailed": "Falha ao buscar as detecções"
+    },
+    "history": {
+      "title": "Histórico de detecção"
+    },
+    "notes": {
+      "noComments": "Sem comentários ou notas para esta detecção.",
+      "title": "Notas e comentários"
     }
   },
   "species": {
@@ -1325,7 +1353,9 @@
         "rare": "Raro",
         "very_rare": "Muito raro",
         "unknown": "Desconhecido"
-      }
+      },
+      "basedOnLocation": "Baseado na localização: {latitude}, {longitude}",
+      "title": "Raridade da espécie"
     },
     "taxonomy": {
       "hierarchy": "Classificação taxonômica",
@@ -1338,7 +1368,8 @@
         "family": "Família",
         "genus": "Gênero",
         "species": "Espécie"
-      }
+      },
+      "subspecies": "Subespécie"
     },
     "synonyms": {
       "tabLabel": "Sinónimos taxonómicos",
@@ -1356,7 +1387,8 @@
     "tracking": {
       "newSpecies": "Nova espécie",
       "newThisYear": "Primeira vez este ano",
-      "newThisSeason": "Primeira vez esta temporada"
+      "newThisSeason": "Primeira vez esta temporada",
+      "daysSinceFirst": "Dias desde a primeira detecção"
     }
   },
   "spectrogram": {
