@@ -1341,6 +1341,11 @@
     "notes": {
       "noComments": "Ingen kommentarer eller notater for denne registreringen.",
       "title": "Notater og kommentarer"
+    },
+    "tabs": {
+      "history": "Historikk",
+      "notes": "Notater",
+      "taxonomy": "Taksonomi"
     }
   },
   "species": {

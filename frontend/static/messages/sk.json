@@ -1341,6 +1341,11 @@
     "notes": {
       "noComments": "K tejto detekcii nie sú žiadne komentáre ani poznámky.",
       "title": "Poznámky a komentáre"
+    },
+    "tabs": {
+      "history": "História",
+      "notes": "Poznámky",
+      "taxonomy": "Taxonómia"
     }
   },
   "species": {

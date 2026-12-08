@@ -1341,6 +1341,11 @@
     "notes": {
       "noComments": "Ei kommentteja tai huomioita tälle havainnolle.",
       "title": "Huomiot ja kommentit"
+    },
+    "tabs": {
+      "history": "Historia",
+      "notes": "Huomiot",
+      "taxonomy": "Taksonomia"
     }
   },
   "species": {

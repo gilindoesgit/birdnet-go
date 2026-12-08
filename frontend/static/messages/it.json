@@ -1341,6 +1341,11 @@
     "notes": {
       "noComments": "Nessun commento o nota per questo rilevamento.",
       "title": "Note e Commenti"
+    },
+    "tabs": {
+      "history": "Cronologia",
+      "notes": "Note",
+      "taxonomy": "Tassonomia"
     }
   },
   "species": {

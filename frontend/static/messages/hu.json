@@ -1341,6 +1341,11 @@
     "notes": {
       "noComments": "Nincs komment vagy megjegyzés ehhez az észleléshez.",
       "title": "Megjegyzések és kommentek"
+    },
+    "tabs": {
+      "history": "Előzmények",
+      "notes": "Megjegyzések",
+      "taxonomy": "Taxonómia"
     }
   },
   "species": {

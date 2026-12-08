@@ -1341,6 +1341,11 @@
     "notes": {
       "noComments": "Inga kommentarer eller anteckningar för denna detektering.",
       "title": "Anteckningar och kommentarer"
+    },
+    "tabs": {
+      "history": "Historik",
+      "notes": "Anteckningar",
+      "taxonomy": "Taxonomi"
     }
   },
   "species": {

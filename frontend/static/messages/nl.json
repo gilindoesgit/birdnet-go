@@ -1341,6 +1341,11 @@
     "notes": {
       "noComments": "Geen notities of aantekeningen voor deze herkenning.",
       "title": "Notities & Aantekeningen"
+    },
+    "tabs": {
+      "history": "Geschiedenis",
+      "notes": "Notities",
+      "taxonomy": "Taxonomie"
     }
   },
   "species": {
