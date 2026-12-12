@@ -581,29 +581,11 @@ func (p *AudioPipelineService) livenessSourceName(sourceID string) string {
 	if p.engine != nil {
 		if registry := p.engine.Registry(); registry != nil {
 			if src, ok := registry.Get(sourceID); ok && src.DisplayName != "" {
-				return sanitizeLivenessLabel(src.DisplayName)
+				return privacy.RedactURLCredentials(src.DisplayName)
 			}
 		}
 	}
-	return sanitizeLivenessLabel(sourceID)
-}
-
-// sanitizeLivenessLabel removes the credentials from a label that carries a URL
-// authority and leaves every other name unchanged.
-//
-// privacy.RedactURLUserinfo does the redaction rather than url.Parse, because
-// the shapes that matter here are the ones parsing gets wrong: a password
-// containing "/" makes url.Parse read the credentials as the host, and a
-// malformed percent escape makes it fail outright. It also redacts whatever the
-// scheme, where privacy.SanitizeStreamUrl only covers the stream protocols.
-//
-// The guard keeps it to labels that carry an authority, so an ordinary name
-// with an "@" in it, such as "Feeder @ Backyard", is not redacted.
-func sanitizeLivenessLabel(label string) string {
-	if !strings.Contains(label, "://") && !strings.HasPrefix(label, "//") {
-		return label
-	}
-	return privacy.RedactURLUserinfo(label)
+	return privacy.RedactURLCredentials(sourceID)
 }
 
 // RestartSource tears down and reinitializes a single audio source.
@@ -967,11 +949,14 @@ func (p *AudioPipelineService) registerSoundLevelConsumers(sourceIDs []string, o
 // currentSourceName returns the display name the registry holds for sourceID
 // now, or the ID when the source is gone or its display name is empty. The
 // publishers reject an empty name.
+//
+// The name is redacted because it is published onward to MQTT and SSE clients,
+// and a display name can be a pasted connection string carrying credentials.
 func (p *AudioPipelineService) currentSourceName(sourceID string) string {
 	if src, ok := p.engine.Registry().Get(sourceID); ok && src.DisplayName != "" {
-		return src.DisplayName
+		return privacy.RedactURLCredentials(src.DisplayName)
 	}
-	return sourceID
+	return privacy.RedactURLCredentials(sourceID)
 }
 
 // ReconfigureSoundLevel reconciles the sound level pipeline with the current
