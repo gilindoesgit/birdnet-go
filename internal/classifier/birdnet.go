@@ -36,8 +36,8 @@ const defaultModelVersionString = ModelNameBirdNETv24 + " FP32"
 // speciesCacheEntry holds cached species scores for a composite cache key.
 // Scores are immutable once stored - callers must not mutate the returned map.
 type speciesCacheEntry struct {
-	key    string             // Composite cache key: date + rounded lat/lon + model id
-	scores map[string]float64 // Species occurrence scores keyed by scientific name
+	key    string                          // Composite cache key: date + rounded lat/lon + model id
+	scores map[string]occurrenceIndexEntry // Species occurrence index keyed by scientific name
 	// generation is the rangeFilterState generation the scores were computed under.
 	// A reader serves the entry only while this matches the current generation, so a
 	// backend swap invalidates it without racing clearSpeciesCache.
@@ -678,8 +678,8 @@ func rawSpeciesKey(label string) string {
 	return strings.ToLower(detection.ExtractScientificName(label))
 }
 
-// lookupOccurrence resolves a species label against an occurrence score map built by
-// getCachedSpeciesScores, preferring an exact scientific-name match over a taxonomic
+// lookupOccurrence resolves a species label against an occurrence index built by
+// buildOccurrenceIndex, preferring an exact scientific-name match over a taxonomic
 // alias.
 //
 // The two-step order is load-bearing. OpenFauna's alias map merges some pairs that the
@@ -690,12 +690,12 @@ func rawSpeciesKey(label string) string {
 // report one bird's occurrence probability for the other. Trying the exact name first
 // keeps each species' own score, and falling back to the canonical name still lets a
 // caller naming a species by a legacy synonym find the geomodel's entry for it.
-func lookupOccurrence(scores map[string]float64, label string) (float64, bool) {
-	if score, ok := scores[rawSpeciesKey(label)]; ok {
-		return score, true
+func lookupOccurrence(scores map[string]occurrenceIndexEntry, label string) (occurrenceIndexEntry, bool) {
+	if entry, ok := scores[rawSpeciesKey(label)]; ok {
+		return entry, true
 	}
-	score, ok := scores[canonicalSpeciesKey(label)]
-	return score, ok
+	entry, ok := scores[canonicalSpeciesKey(label)]
+	return entry, ok
 }
 
 // clampOccurrence constrains an occurrence probability to [0.0, 1.0]. A NaN score is
@@ -719,6 +719,17 @@ func clampOccurrence(score float64) float64 {
 // recomputing the probable-species list for every detection.
 const unscoredOccurrence = -1.0
 
+// occurrenceIndexEntry is one species' row in the occurrence index: its geomodel
+// occurrence score (or unscoredOccurrence) together with the override provenance the
+// detection pipeline needs. manuallyIncluded says the user named this species in
+// realtime.species.include, which exempts it from the rarity filter: a species is on
+// that list precisely because the user wants it kept, so the filter must not hold back
+// the detections it was added to admit.
+type occurrenceIndexEntry struct {
+	score            float64
+	manuallyIncluded bool
+}
+
 // buildOccurrenceIndex indexes native species scores for lookupOccurrence: every
 // species under its exact scientific name, plus a canonical-name entry wherever that
 // does not shadow an exact one. Synthetic override sentinels do not represent
@@ -726,13 +737,14 @@ const unscoredOccurrence = -1.0
 // backfill rows are indexed as unscoredOccurrence. The cached and uncached paths both
 // build the index through this helper so they cannot disagree about which species a
 // name refers to.
-func buildOccurrenceIndex(speciesScores []SpeciesScore) map[string]float64 {
-	scores := make(map[string]float64, len(speciesScores))
-	indexValue := func(s *SpeciesScore) float64 {
+func buildOccurrenceIndex(speciesScores []SpeciesScore) map[string]occurrenceIndexEntry {
+	scores := make(map[string]occurrenceIndexEntry, len(speciesScores))
+	indexValue := func(s *SpeciesScore) occurrenceIndexEntry {
+		entry := occurrenceIndexEntry{score: s.Score, manuallyIncluded: s.IsManuallyIncluded}
 		if s.IsUnmappedBackfill {
-			return unscoredOccurrence
+			entry.score = unscoredOccurrence
 		}
-		return s.Score
+		return entry
 	}
 	for i := range speciesScores {
 		s := &speciesScores[i]

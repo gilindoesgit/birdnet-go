@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Valore aggiustato al massimo ({value})"
       },
       "rarityBands": {
-        "orderHint": "Una specie usa la fascia con il limite di presenza più basso sotto cui ricade, quindi l'ordine delle fasce non conta. Le specie pari o superiori a ogni limite non richiedono conferme aggiuntive.",
+        "orderHint": "Una specie usa la fascia più restrittiva sotto cui ricade, quindi l'ordine delle fasce non conta. Le specie pari o superiori a ogni limite e le specie nel tuo elenco di inclusione non richiedono conferme aggiuntive.",
         "emptyState": "Nessuna fascia configurata. Aggiungi almeno una fascia; il filtro rarità attivo non può essere salvato senza fasce.",
         "bandLabel": "Fascia {number}",
         "maxOccurrence": {

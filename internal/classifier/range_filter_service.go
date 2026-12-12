@@ -24,7 +24,6 @@ package classifier
 
 import (
 	"fmt"
-	"maps"
 	"math"
 	"os"
 	"runtime"
@@ -870,7 +869,7 @@ func (rfs *rangeFilterService) predictFilter(date time.Time, week float32, setti
 // zero and would read as genuine "extremely rare" occurrences).
 // The caller supplies the settings snapshot so the cache key and the scored
 // prediction use one consistent generation.
-func (rfs *rangeFilterService) cachedSpeciesIndex(targetDate time.Time, settings *conf.Settings) (scores map[string]float64, active bool, err error) {
+func (rfs *rangeFilterService) cachedSpeciesIndex(targetDate time.Time, settings *conf.Settings) (scores map[string]occurrenceIndexEntry, active bool, err error) {
 	// Composite cache key: date + rounded lat/lon + model.
 	day := targetDate.Format(time.DateOnly)
 	cacheKey := fmt.Sprintf("%s|%.4f,%.4f|%s",
@@ -964,7 +963,9 @@ func (rfs *rangeFilterService) getCachedSpeciesScores(targetDate time.Time, sett
 		return map[string]float64{}, nil
 	}
 	out := make(map[string]float64, len(cached))
-	maps.Copy(out, cached)
+	for key, entry := range cached {
+		out[key] = entry.score
+	}
 	return out, nil
 }
 
@@ -978,15 +979,20 @@ func (rfs *rangeFilterService) getCachedSpeciesScores(targetDate time.Time, sett
 // species has no geomodel score (including PassUnmappedSpecies backfill), so a caller
 // never mistakes a fallback zero for an "extremely rare" score (the same distinction
 // GetRarityContext's FilterActive makes, #3935).
-func (rfs *rangeFilterService) occurrenceAtTime(species string, detectionTime time.Time, settings *conf.Settings) (occurrence float64, valid bool) {
+//
+// manuallyIncluded reports whether the user named the species in
+// realtime.species.include. Only a species the index actually scored can report it;
+// a species with no genuine score is reported as not manually included, which costs
+// nothing because the rarity filter already skips it.
+func (rfs *rangeFilterService) occurrenceAtTime(species string, detectionTime time.Time, settings *conf.Settings) (occurrence float64, valid, manuallyIncluded bool) {
 	// Fast-path: no backend loaded, occurrence is 0. Lock-free read.
 	if rfs.loadState().backend == nil {
-		return 0.0, false
+		return 0.0, false, false
 	}
 
 	// If location not configured, the range filter is not active.
 	if !settings.BirdNET.LocationConfigured {
-		return 0.0, false
+		return 0.0, false, false
 	}
 
 	// cachedSpeciesIndex serves the index for the day, computing it when the cache
@@ -996,33 +1002,34 @@ func (rfs *rangeFilterService) occurrenceAtTime(species string, detectionTime ti
 	scores, active, err := rfs.cachedSpeciesIndex(wallclock.Noon(detectionTime), settings)
 	if err != nil {
 		rfs.Debug("Error getting probable species for occurrence: %v", err)
-		return 0.0, false
+		return 0.0, false, false
 	}
 	// A backend unloaded between the fast-path check and the prediction yields the
 	// synthetic fail-open scores; those are not genuine predictions.
 	if !active {
-		return 0.0, false
+		return 0.0, false, false
 	}
 
 	// The index is scored at occurrenceScoreFloor over the whole geomodel vocabulary,
 	// so a species absent from it has no geomodel score at all. Recomputing the
 	// prediction would build the very same index and miss again, so answer from this
 	// one: a cache hit and a cache miss cannot disagree for the same species.
-	if occurrence, found := lookupOccurrence(scores, species); found {
-		return indexedOccurrence(occurrence)
+	if entry, found := lookupOccurrence(scores, species); found {
+		return indexedOccurrence(entry)
 	}
 
-	return 0.0, false
+	return 0.0, false, false
 }
 
-// indexedOccurrence converts an occurrence-index value to the (occurrence, valid)
-// pair occurrenceAtTime returns. unscoredOccurrence and NaN are not genuine scores, so
-// they report 0 and not valid; anything else is clamped to [0, 1] and valid.
-func indexedOccurrence(indexed float64) (occurrence float64, valid bool) {
-	if indexed == unscoredOccurrence || math.IsNaN(indexed) {
-		return 0.0, false
+// indexedOccurrence converts an occurrence-index entry to the triple occurrenceAtTime
+// returns. unscoredOccurrence and NaN are not genuine scores, so they report 0, not
+// valid and not manually included; anything else is clamped to [0, 1] and valid, and
+// carries the entry's manual-inclusion provenance.
+func indexedOccurrence(entry occurrenceIndexEntry) (occurrence float64, valid, manuallyIncluded bool) {
+	if entry.score == unscoredOccurrence || math.IsNaN(entry.score) {
+		return 0.0, false, false
 	}
-	return clampOccurrence(indexed), true
+	return clampOccurrence(entry.score), true, entry.manuallyIncluded
 }
 
 // ----- backend builders (moved from birdnet.go / model_onnx.go, converted from

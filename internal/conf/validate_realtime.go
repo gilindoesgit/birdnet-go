@@ -18,10 +18,18 @@ const (
 	MaxRealtimeInterval     = 86400 // Maximum interval (24 hours)
 )
 
-// Rarity filter band limits
+// Rarity filter band limits.
+//
+// MaxRarityBandDetections is capped at the number of confirmations a detection can
+// actually collect in the worst supported configuration, so no band can be set to a
+// count that silently discards every species under it. A pending detection collects
+// one hit per analysis window over the detection window (realtime.audio.export.length
+// minus precapture, 15s by default); with the 3s BirdNET clip and no overlap
+// configured that is 5 windows. Overlap only produces more windows, so 5 is reachable
+// everywhere the default export length applies.
 const (
 	MinRarityBandDetections = 1  // Smallest confirmation count a rarity band may require
-	MaxRarityBandDetections = 10 // Largest confirmation count a rarity band may require
+	MaxRarityBandDetections = 5  // Largest confirmation count a rarity band may require
 	MaxRarityBands          = 10 // Largest number of bands the rarity filter may configure
 
 	DefaultRarityRareMaxOccurrence     = 0.10 // Default upper occurrence bound of the "rare" band

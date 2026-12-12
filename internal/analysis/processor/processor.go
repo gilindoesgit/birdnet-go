@@ -1413,8 +1413,9 @@ func (p *Processor) createDetection(settings *conf.Settings, item classifier.Res
 	beginTime := item.StartTime
 	endTime := item.StartTime.Add(normalDetectionWindow(settings))
 
-	// Get occurrence probability for this species at detection time
-	occurrence, occurrenceValid := p.Bn.GetSpeciesOccurrenceAtTime(result.Species, item.StartTime)
+	// Get occurrence probability for this species at detection time, with the
+	// manual-inclusion provenance the rarity filter needs.
+	occurrence, occurrenceValid, manuallyIncluded := p.Bn.GetSpeciesOccurrenceAtTime(result.Species, item.StartTime)
 
 	// Compute detection time once to ensure Result has consistent timestamp
 	// This prevents date mismatch around midnight when time.Now() would be called separately
@@ -1427,7 +1428,7 @@ func (p *Processor) createDetection(settings *conf.Settings, item classifier.Res
 		scientificName, commonName, speciesCode, rawScientificName,
 		float64(result.Confidence),
 		item.Source, "",
-		item.ElapsedTime, occurrence, occurrenceValid,
+		item.ElapsedTime, occurrence, occurrenceValid, manuallyIncluded,
 		item.ModelID,
 		result.Species)
 	detectionResult.ClipName = p.resolveClipName(settings, &detectionResult, scientificName, result.Confidence)
@@ -1477,7 +1478,7 @@ func (p *Processor) createDetectionResult(settings *conf.Settings,
 	scientificName, commonName, speciesCode, rawScientificName string,
 	confidence float64,
 	source datastore.AudioSource, clipName string,
-	elapsedTime time.Duration, occurrence float64, occurrenceValid bool,
+	elapsedTime time.Duration, occurrence float64, occurrenceValid, manuallyIncluded bool,
 	modelID string,
 	rawLabel string) detection.Result {
 
@@ -1496,17 +1497,18 @@ func (p *Processor) createDetectionResult(settings *conf.Settings,
 			Code:              speciesCode,
 			RawScientificName: rawScientificName,
 		},
-		Confidence:      math.Round(confidence*100) / 100,
-		Latitude:        settings.BirdNET.Latitude,
-		Longitude:       settings.BirdNET.Longitude,
-		Threshold:       float64(modelGlobalConfidenceThreshold(settings, modelID)),
-		Sensitivity:     settings.BirdNET.Sensitivity,
-		ClipName:        clipName,
-		ProcessingTime:  elapsedTime,
-		Occurrence:      math.Max(0.0, math.Min(1.0, occurrence)),
-		OccurrenceValid: occurrenceValid,
-		Model:           classifier.DetectionModelInfoForID(modelID),
-		RawLabel:        rawLabel,
+		Confidence:              math.Round(confidence*100) / 100,
+		Latitude:                settings.BirdNET.Latitude,
+		Longitude:               settings.BirdNET.Longitude,
+		Threshold:               float64(modelGlobalConfidenceThreshold(settings, modelID)),
+		Sensitivity:             settings.BirdNET.Sensitivity,
+		ClipName:                clipName,
+		ProcessingTime:          elapsedTime,
+		Occurrence:              math.Max(0.0, math.Min(1.0, occurrence)),
+		OccurrenceValid:         occurrenceValid,
+		SpeciesManuallyIncluded: manuallyIncluded,
+		Model:                   classifier.DetectionModelInfoForID(modelID),
+		RawLabel:                rawLabel,
 	}
 	return result
 }

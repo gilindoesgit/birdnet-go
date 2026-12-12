@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Vērtība tika koriģēta uz maksimumu ({value})"
       },
       "rarityBands": {
-        "orderHint": "Suga izmanto diapazonu ar zemāko sastopamības robežu, zem kuras tā atrodas, tāpēc diapazonu secībai nav nozīmes. Sugām, kas ir uz visām robežām vai virs tām, papildu apstiprinājumi nav nepieciešami.",
+        "orderHint": "Suga izmanto visstingrāko diapazonu, zem kura tā atrodas, tāpēc diapazonu secībai nav nozīmes. Sugām, kas ir uz visām robežām vai virs tām, un sugām tavā iekļaušanas sarakstā papildu apstiprinājumi nav nepieciešami.",
         "emptyState": "Nav konfigurēts neviens diapazons. Pievienojiet vismaz vienu diapazonu; iespējotu retuma filtru nevar saglabāt bez diapazoniem.",
         "bandLabel": "Diapazons {number}",
         "maxOccurrence": {

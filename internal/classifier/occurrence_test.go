@@ -111,14 +111,14 @@ func TestGetSpeciesOccurrence(t *testing.T) {
 			at := time.Date(2026, 5, 14, 12, 0, 0, 0, time.UTC)
 
 			if tt.primeCache {
-				primed, valid := rfs.occurrenceAtTime(species, at, settings)
+				primed, valid, _ := rfs.occurrenceAtTime(species, at, settings)
 				require.True(t, valid, "priming call must yield a valid score")
 				require.InDelta(t, score, primed, 0.001,
 					"priming call must score the species and fill the cache")
 			}
 
 			settings.BirdNET.LocationConfigured = tt.locationConfigured
-			occurrence, _ := rfs.occurrenceAtTime(species, at, settings)
+			occurrence, _, _ := rfs.occurrenceAtTime(species, at, settings)
 			assert.InDelta(t, tt.expected, occurrence, 0.001, tt.why)
 		})
 	}

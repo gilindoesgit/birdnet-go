@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Värdet justerades till maximum ({value})"
       },
       "rarityBands": {
-        "orderHint": "En art använder intervallet med den lägsta förekomstgränsen den faller under, så intervallens ordning spelar ingen roll. Arter på eller över alla gränser behöver inga extra bekräftelser.",
+        "orderHint": "En art använder det striktaste intervallet den faller under, så intervallens ordning spelar ingen roll. Arter på eller över alla gränser och arter på din inkluderingslista behöver inga extra bekräftelser.",
         "emptyState": "Inga intervall konfigurerade. Lägg till minst ett intervall; sällsynthetsfiltret kan inte sparas aktiverat utan intervall.",
         "bandLabel": "Intervall {number}",
         "maxOccurrence": {

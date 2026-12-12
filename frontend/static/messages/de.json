@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Wert auf Maximum angepasst ({value})"
       },
       "rarityBands": {
-        "orderHint": "Eine Art verwendet den Bereich mit der niedrigsten Vorkommensgrenze, unter die sie fällt; die Reihenfolge der Bereiche spielt daher keine Rolle. Arten auf oder über jeder Grenze benötigen keine zusätzlichen Bestätigungen.",
+        "orderHint": "Eine Art verwendet den strengsten Bereich, unter den sie fällt; die Reihenfolge der Bereiche spielt daher keine Rolle. Arten auf oder über jeder Grenze und Arten auf Ihrer Einschlussliste benötigen keine zusätzlichen Bestätigungen.",
         "emptyState": "Keine Bereiche konfiguriert. Fügen Sie mindestens einen Bereich hinzu; der aktivierte Seltenheitsfilter kann ohne Bereiche nicht gespeichert werden.",
         "bandLabel": "Bereich {number}",
         "maxOccurrence": {

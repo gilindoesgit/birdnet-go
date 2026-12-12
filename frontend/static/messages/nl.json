@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Waarde is gewijzigd in de maximale waarde ({value})"
       },
       "rarityBands": {
-        "orderHint": "Een soort gebruikt de klasse met de laagste voorkomensgrens waar deze onder valt, dus de volgorde van de klassen maakt niet uit. Soorten op of boven elke grens hebben geen extra bevestigingen nodig.",
+        "orderHint": "Een soort gebruikt de strengste klasse waar deze onder valt, dus de volgorde van de klassen maakt niet uit. Soorten op of boven elke grens en soorten op je insluitlijst hebben geen extra bevestigingen nodig.",
         "emptyState": "Geen klassen geconfigureerd. Voeg minstens één klasse toe; het ingeschakelde zeldzaamheidsfilter kan niet zonder klassen worden opgeslagen.",
         "bandLabel": "Klasse {number}",
         "maxOccurrence": {

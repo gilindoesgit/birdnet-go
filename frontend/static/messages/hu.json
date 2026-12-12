@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Az érték a maximumra ({value}) került beállításra"
       },
       "rarityBands": {
-        "orderHint": "Egy faj azt a sávot használja, amelynek előfordulási határa a legalacsonyabb azok közül, amelyek alá esik, így a sávok sorrendje nem számít. A minden határon vagy felette lévő fajoknak nincs szükségük további megerősítésre.",
+        "orderHint": "Egy faj a legszigorúbb sávot használja, amely alá esik, így a sávok sorrendje nem számít. A minden határon vagy felette lévő fajoknak, valamint a felvételi listán szereplő fajoknak nincs szükségük további megerősítésre.",
         "emptyState": "Nincsenek beállított sávok. Adjon hozzá legalább egy sávot; az engedélyezett ritkaságszűrő sávok nélkül nem menthető.",
         "bandLabel": "{number}. sáv",
         "maxOccurrence": {

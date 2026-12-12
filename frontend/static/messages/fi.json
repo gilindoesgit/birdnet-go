@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Arvo säädetty maksimiin ({value})"
       },
       "rarityBands": {
-        "orderHint": "Laji käyttää vyöhykettä, jonka esiintymisraja on pienin sen yläpuolella olevista, joten vyöhykkeiden järjestyksellä ei ole merkitystä. Lajit, jotka ovat kaikkien rajojen tasolla tai yläpuolella, eivät tarvitse lisävahvistuksia.",
+        "orderHint": "Laji käyttää tiukinta vyöhykettä, jonka alle se osuu, joten vyöhykkeiden järjestyksellä ei ole merkitystä. Lajit, jotka ovat kaikkien rajojen tasolla tai yläpuolella, sekä sisällytyslistasi lajit eivät tarvitse lisävahvistuksia.",
         "emptyState": "Vyöhykkeitä ei ole määritetty. Lisää vähintään yksi vyöhyke; käytössä olevaa harvinaisuussuodatinta ei voi tallentaa ilman vyöhykkeitä.",
         "bandLabel": "Vyöhyke {number}",
         "maxOccurrence": {

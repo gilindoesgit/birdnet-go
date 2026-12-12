@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Valor ajustado para máximo ({value})"
       },
       "rarityBands": {
-        "orderHint": "Uma espécie usa a faixa com o limite de ocorrência mais baixo abaixo do qual se encontra, por isso a ordem das faixas não importa. Espécies iguais ou acima de todos os limites não precisam de confirmações adicionais.",
+        "orderHint": "Uma espécie usa a faixa mais restritiva abaixo da qual se encontra, por isso a ordem das faixas não importa. Espécies iguais ou acima de todos os limites e espécies na sua lista de inclusão não precisam de confirmações adicionais.",
         "emptyState": "Nenhuma faixa configurada. Adicione pelo menos uma faixa; o filtro de raridade ativado não pode ser salvo sem faixas.",
         "bandLabel": "Faixa {number}",
         "maxOccurrence": {

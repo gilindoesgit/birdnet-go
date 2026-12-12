@@ -47,8 +47,14 @@ func (r minDetectionRequirement) discardReason(matched int) string {
 // the occurrence is not a genuine score (occurrenceValid false, or NaN), i.e. the
 // detection carries the synthetic zero from a missing location or range filter, so
 // "no data" is never mistaken for "extremely rare" (#3935).
-func rarityMinDetections(rf *conf.RarityFilterSettings, occurrenceValid bool, occurrence float64) int {
-	if !rf.Enabled || !occurrenceValid || math.IsNaN(occurrence) {
+//
+// It also returns 0 for a species the user named in realtime.species.include. A
+// species goes on that list precisely because it is rare where the user listens, so
+// its occurrence score is low and the strictest band would claim it: applying the
+// filter there would hold back the detections the include list exists to admit, and
+// would silently change what force-including a species does.
+func rarityMinDetections(rf *conf.RarityFilterSettings, occurrenceValid, manuallyIncluded bool, occurrence float64) int {
+	if !rf.Enabled || !occurrenceValid || manuallyIncluded || math.IsNaN(occurrence) {
 		return 0
 	}
 
@@ -74,7 +80,7 @@ func rarityMinDetections(rf *conf.RarityFilterSettings, occurrenceValid bool, oc
 // before it is accepted: the false positive filter's count for the item's model,
 // raised to the rarity filter's count when that is higher. The rarity filter never
 // lowers the count, and it skips every bat-group model, whose species the range filter
-// does not score.
+// does not score, and every species the user force-included.
 func effectiveMinDetections(settings *conf.Settings, item *PendingDetection, baseOverlap time.Duration) minDetectionRequirement {
 	fpCount := MinDetectionsForModel(settings, item.BestModelID, baseOverlap)
 	if isBatGroupModel(item.BestModelID) {
@@ -82,7 +88,8 @@ func effectiveMinDetections(settings *conf.Settings, item *PendingDetection, bas
 	}
 
 	result := &item.Detection.Result
-	rarityCount := rarityMinDetections(&settings.Realtime.RarityFilter, result.OccurrenceValid, result.Occurrence)
+	rarityCount := rarityMinDetections(&settings.Realtime.RarityFilter,
+		result.OccurrenceValid, result.SpeciesManuallyIncluded, result.Occurrence)
 	if rarityCount > fpCount {
 		return minDetectionRequirement{count: rarityCount, rarityApplied: true}
 	}

@@ -69,6 +69,22 @@ describe('RarityBandsEditor', () => {
     expect(onUpdate).toHaveBeenLastCalledWith([{ maxOccurrence: 0.1, minDetections: 5 }, bands[1]]);
   });
 
+  // MAX_RARITY_BAND_DETECTIONS mirrors conf.MaxRarityBandDetections, which is capped at
+  // the confirmations a detection can actually collect in the default 15s detection
+  // window at the 3s BirdNET clip. A higher value here would offer the user a band that
+  // the backend rejects on save.
+  it('caps confirmations at the count the backend accepts', () => {
+    renderEditor();
+
+    const detectionInputs = screen.getAllByLabelText(
+      'components.forms.rarityBands.minDetections.label'
+    );
+    for (const input of detectionInputs) {
+      expect(input).toHaveAttribute('max', '5');
+      expect(input).toHaveAttribute('min', '1');
+    }
+  });
+
   it('keeps a saved occurrence below the input step on focus and blur', async () => {
     const { onUpdate } = renderEditor({ bands: [{ maxOccurrence: 0.005, minDetections: 3 }] });
 

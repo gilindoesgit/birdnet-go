@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Wartość została dostosowana do maksimum ({value})"
       },
       "rarityBands": {
-        "orderHint": "Gatunek korzysta z przedziału o najniższym limicie występowania, poniżej którego się znajduje, więc kolejność przedziałów nie ma znaczenia. Gatunki na poziomie lub powyżej wszystkich limitów nie wymagają dodatkowych potwierdzeń.",
+        "orderHint": "Gatunek korzysta z najbardziej rygorystycznego przedziału, poniżej którego się znajduje, więc kolejność przedziałów nie ma znaczenia. Gatunki na poziomie lub powyżej wszystkich limitów oraz gatunki z listy uwzględnionych nie wymagają dodatkowych potwierdzeń.",
         "emptyState": "Nie skonfigurowano przedziałów. Dodaj co najmniej jeden przedział; włączonego filtra rzadkości nie można zapisać bez przedziałów.",
         "bandLabel": "Przedział {number}",
         "maxOccurrence": {

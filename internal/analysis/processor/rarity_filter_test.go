@@ -20,17 +20,19 @@ func defaultRarityBands() []conf.RarityBand {
 	}
 }
 
-// TestRarityMinDetections checks that the tightest matching band sets the count and that invalid or missing occurrence data never raises it.
+// TestRarityMinDetections checks that the strictest matching band sets the count and
+// that invalid occurrence data, and a force-included species, never raise it.
 func TestRarityMinDetections(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name       string
-		enabled    bool
-		bands      []conf.RarityBand
-		valid      bool
-		occurrence float64
-		want       int
+		name             string
+		enabled          bool
+		bands            []conf.RarityBand
+		valid            bool
+		manuallyIncluded bool
+		occurrence       float64
+		want             int
 	}{
 		{name: "disabled", enabled: false, bands: defaultRarityBands(), valid: true, occurrence: 0.05, want: 0},
 		{name: "invalid occurrence is not read as rare", enabled: true, bands: defaultRarityBands(), valid: false, occurrence: 0, want: 0},
@@ -86,7 +88,7 @@ func TestRarityMinDetections(t *testing.T) {
 			name:    "NaN band bound never matches",
 			enabled: true,
 			bands: []conf.RarityBand{
-				{MaxOccurrence: math.NaN(), MinDetections: 7},
+				{MaxOccurrence: math.NaN(), MinDetections: 5},
 				{MaxOccurrence: 0.10, MinDetections: 3},
 			},
 			valid:      true,
@@ -97,12 +99,33 @@ func TestRarityMinDetections(t *testing.T) {
 			name:    "NaN band bound does not mask a real band",
 			enabled: true,
 			bands: []conf.RarityBand{
-				{MaxOccurrence: math.NaN(), MinDetections: 7},
+				{MaxOccurrence: math.NaN(), MinDetections: 5},
 				{MaxOccurrence: 0.10, MinDetections: 3},
 			},
 			valid:      true,
 			occurrence: 0.05,
 			want:       3,
+		},
+		// A species on realtime.species.include is there because it is locally rare, so
+		// its genuine occurrence lands in the strictest band. Filtering it would hold
+		// back the detections the include list exists to admit.
+		{
+			name:             "force-included species keeps the false positive count",
+			enabled:          true,
+			bands:            defaultRarityBands(),
+			valid:            true,
+			manuallyIncluded: true,
+			occurrence:       0.05,
+			want:             0,
+		},
+		{
+			name:             "force-included species is exempt in every band",
+			enabled:          true,
+			bands:            defaultRarityBands(),
+			valid:            true,
+			manuallyIncluded: true,
+			occurrence:       0.5,
+			want:             0,
 		},
 	}
 
@@ -110,7 +133,7 @@ func TestRarityMinDetections(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			rf := &conf.RarityFilterSettings{Enabled: tt.enabled, Bands: tt.bands}
-			assert.Equal(t, tt.want, rarityMinDetections(rf, tt.valid, tt.occurrence))
+			assert.Equal(t, tt.want, rarityMinDetections(rf, tt.valid, tt.manuallyIncluded, tt.occurrence))
 		})
 	}
 }
@@ -158,6 +181,15 @@ func TestEffectiveMinDetections(t *testing.T) {
 		t.Parallel()
 		got := effectiveMinDetections(settings, newItem(classifier.RegistryIDBirdNETV24, 0, false), overlapOf(settings))
 		assert.Equal(t, minDetectionRequirement{count: birdBase}, got)
+	})
+
+	t.Run("force-included bird keeps the false positive filter count", func(t *testing.T) {
+		t.Parallel()
+		item := newItem(classifier.RegistryIDBirdNETV24, 0.05, true)
+		item.Detection.Result.SpeciesManuallyIncluded = true
+		got := effectiveMinDetections(settings, item, overlapOf(settings))
+		assert.Equal(t, minDetectionRequirement{count: birdBase}, got,
+			"a species the user force-included must not need extra confirmations")
 	})
 
 	t.Run("bat model is never raised", func(t *testing.T) {

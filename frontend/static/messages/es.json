@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Valor ajustado al máximo ({value})"
       },
       "rarityBands": {
-        "orderHint": "Una especie usa la franja con el límite de presencia más bajo por debajo del cual se encuentra, así que el orden de las franjas no importa. Las especies iguales o superiores a todos los límites no necesitan confirmaciones adicionales.",
+        "orderHint": "Una especie usa la franja más estricta bajo la que se encuentra, así que el orden de las franjas no importa. Las especies iguales o superiores a todos los límites, y las especies de tu lista de inclusión, no necesitan confirmaciones adicionales.",
         "emptyState": "No hay franjas configuradas. Añade al menos una franja; el filtro de rareza activado no se puede guardar sin franjas.",
         "bandLabel": "Franja {number}",
         "maxOccurrence": {

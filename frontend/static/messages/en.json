@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Value was adjusted to maximum ({value})"
       },
       "rarityBands": {
-        "orderHint": "A species uses the band with the lowest occurrence limit it falls under, so band order does not matter. Species at or above every limit need no extra confirmations.",
+        "orderHint": "A species uses the strictest band it falls under, so band order does not matter. Species at or above every limit, and species on your include list, need no extra confirmations.",
         "emptyState": "No bands configured. Add at least one band; the rarity filter cannot be saved while enabled without bands.",
         "bandLabel": "Band {number}",
         "maxOccurrence": {

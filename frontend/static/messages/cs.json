@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Hodnota byla upravena na maximum ({value})"
       },
       "rarityBands": {
-        "orderHint": "Druh použije pásmo s nejnižší hranicí výskytu, pod kterou spadá, takže na pořadí pásem nezáleží. Druhy na nebo nad všemi hranicemi nepotřebují žádná další potvrzení.",
+        "orderHint": "Druh použije nejpřísnější pásmo, pod které spadá, takže na pořadí pásem nezáleží. Druhy na nebo nad všemi hranicemi a druhy ze seznamu zahrnutých druhů nepotřebují žádná další potvrzení.",
         "emptyState": "Nejsou nastavena žádná pásma. Přidejte alespoň jedno pásmo; povolený filtr vzácnosti nelze bez pásem uložit.",
         "bandLabel": "Pásmo {number}",
         "maxOccurrence": {

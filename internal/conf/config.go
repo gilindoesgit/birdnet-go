@@ -875,7 +875,7 @@ type RarityBand struct {
 // for bat species).
 type RarityFilterSettings struct {
 	Enabled bool         `yaml:"enabled" json:"enabled"` // true to enable rarity-based confirmation filtering
-	Bands   []RarityBand `yaml:"bands" json:"bands"`     // occurrence bands; the tightest band a species falls under applies
+	Bands   []RarityBand `yaml:"bands" json:"bands"`     // occurrence bands; the strictest band a species falls under applies
 }
 
 // ExtendedCaptureSettings contains settings for extended capture mode.

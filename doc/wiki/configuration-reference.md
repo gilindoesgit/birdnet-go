@@ -268,7 +268,7 @@ RealtimeSettings contains all settings related to realtime processing.
 | `realtime.dynamicthreshold.validhours` | integer | number of hours to consider for dynamic threshold |
 | `realtime.falsepositivefilter.level` | integer | Filtering aggressivity level (0-5): 0=Off, 1=Lenient, 2=Moderate, 3=Balanced, 4=Strict, 5=Maximum |
 | `realtime.rarityfilter.enabled` | boolean | true to enable rarity-based confirmation filtering |
-| `realtime.rarityfilter.bands` | rarity-band[] | occurrence bands; the tightest band a species falls under applies |
+| `realtime.rarityfilter.bands` | rarity-band[] | occurrence bands; the strictest band a species falls under applies |
 | `realtime.log.enabled` | boolean |  |
 | `realtime.log.path` | string |  |
 | `realtime.logdeduplication.enabled` | boolean | true to enable log deduplication |

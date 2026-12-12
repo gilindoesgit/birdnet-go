@@ -36,7 +36,7 @@
   const MAX_OCCURRENCE = 1;
   const OCCURRENCE_STEP = 0.01;
   const MIN_DETECTIONS = 1;
-  const MAX_DETECTIONS = 10;
+  const MAX_DETECTIONS = 5;
   const DETECTIONS_STEP = 1;
   const MAX_BANDS = 10;
   const NEW_BAND: RarityBand = { maxOccurrence: 0.5, minDetections: 2 };

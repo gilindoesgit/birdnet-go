@@ -5404,7 +5404,7 @@
         "adjustedToMaximum": "Valeur ajustée au maximum ({value})"
       },
       "rarityBands": {
-        "orderHint": "Une espèce utilise la tranche dont la limite d'occurrence est la plus basse parmi celles qui la dépassent ; l'ordre des tranches n'a donc pas d'importance. Les espèces égales ou supérieures à toutes les limites n'ont besoin d'aucune confirmation supplémentaire.",
+        "orderHint": "Une espèce utilise la tranche la plus stricte sous laquelle elle se situe ; l'ordre des tranches n'a donc pas d'importance. Les espèces égales ou supérieures à toutes les limites, ainsi que les espèces de votre liste d'inclusion, n'ont besoin d'aucune confirmation supplémentaire.",
         "emptyState": "Aucune tranche configurée. Ajoutez au moins une tranche ; le filtre de rareté activé ne peut pas être enregistré sans tranche.",
         "bandLabel": "Tranche {number}",
         "maxOccurrence": {
