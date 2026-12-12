@@ -43,10 +43,61 @@ func TestRarityMinDetections(t *testing.T) {
 		{name: "no bands", enabled: true, bands: nil, valid: true, occurrence: 0.05, want: 0},
 		{name: "NaN occurrence is not read as rare", enabled: true, bands: defaultRarityBands(), valid: true, occurrence: math.NaN(), want: 0},
 		{
-			name:    "unsorted bands still pick the tightest match",
+			name:    "unsorted bands still pick the strictest match",
 			enabled: true,
 			bands: []conf.RarityBand{
 				{MaxOccurrence: 0.90, MinDetections: 2},
+				{MaxOccurrence: 0.10, MinDetections: 3},
+			},
+			valid:      true,
+			occurrence: 0.05,
+			want:       3,
+		},
+		// Validation accepts bands whose counts rise with the occurrence bound (only
+		// the bounds must be distinct). Taking the tightest band alone would then
+		// require fewer confirmations for a rarer species than for a commoner one, so
+		// the strictest matching band must win instead.
+		{
+			name:    "non-monotonic bands do not under-filter a rare species",
+			enabled: true,
+			bands: []conf.RarityBand{
+				{MaxOccurrence: 0.10, MinDetections: 2},
+				{MaxOccurrence: 0.90, MinDetections: 5},
+			},
+			valid:      true,
+			occurrence: 0.05,
+			want:       5,
+		},
+		{
+			name:    "non-monotonic bands keep the commoner species count",
+			enabled: true,
+			bands: []conf.RarityBand{
+				{MaxOccurrence: 0.10, MinDetections: 2},
+				{MaxOccurrence: 0.90, MinDetections: 5},
+			},
+			valid:      true,
+			occurrence: 0.5,
+			want:       5,
+		},
+		// ValidateSettings rejects a non-finite bound, so this only guards a
+		// RarityFilterSettings built in code: occurrence >= NaN is false, so a
+		// NaN-bounded band would otherwise match and apply to every species.
+		{
+			name:    "NaN band bound never matches",
+			enabled: true,
+			bands: []conf.RarityBand{
+				{MaxOccurrence: math.NaN(), MinDetections: 7},
+				{MaxOccurrence: 0.10, MinDetections: 3},
+			},
+			valid:      true,
+			occurrence: 0.5,
+			want:       0,
+		},
+		{
+			name:    "NaN band bound does not mask a real band",
+			enabled: true,
+			bands: []conf.RarityBand{
+				{MaxOccurrence: math.NaN(), MinDetections: 7},
 				{MaxOccurrence: 0.10, MinDetections: 3},
 			},
 			valid:      true,

@@ -100,8 +100,11 @@ func getRecommendedLevelForOverlap(overlap float64) int {
 
 // MinDetectionsForModel returns the confirmation count the false positive filter
 // requires for a model at the given effective base overlap, routing to the
-// correct minDetections calculation based on the model ID. The flush path and the
-// API readouts both use it, so the readouts match the filter. Bat-group models
+// correct minDetections calculation based on the model ID. It is the floor the flush
+// path starts from, not always the count a detection must reach: effectiveMinDetections
+// raises it per species when the rarity filter applies, while the API readouts report
+// this value, so a readout understates the requirement for a banded species.
+// Bat-group models
 // read from a separate filter config, and the Bat model uses a fixed 50% overlap
 // (1.5s step) instead of the user-configurable BirdNET overlap. For the 3s BirdNET model the bird path's step (3.0 - overlap) matches
 // the buffer's cadence, which follows the effective base overlap (issue #4096).

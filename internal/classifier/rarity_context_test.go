@@ -199,8 +199,10 @@ func TestGetSpeciesOccurrenceAtTime_CanonicalNameAlsoResolves(t *testing.T) {
 	assert.True(t, valid)
 }
 
-// TestGetSpeciesOccurrenceAtTime_UnknownSpecies exercises the uncached fallback scan,
-// which the cache-hit tests above never reach.
+// TestGetSpeciesOccurrenceAtTime_UnknownSpecies covers a species the geomodel cannot
+// score. The index is built over the whole geomodel vocabulary, so its absence there is
+// authoritative and must be answered from that one prediction: an earlier revision ran
+// a second, full recomputation that could only miss again, once per detection.
 func TestGetSpeciesOccurrenceAtTime_UnknownSpecies(t *testing.T) {
 	o, inner := newAliasedGeomodelBirdNET(t, 0.42)
 	at := time.Date(2026, 5, 14, 12, 0, 0, 0, time.Local)
@@ -208,8 +210,11 @@ func TestGetSpeciesOccurrenceAtTime_UnknownSpecies(t *testing.T) {
 	got, valid := o.GetSpeciesOccurrenceAtTime("Myotis brandtii_Brandt's Bat", at)
 	assert.InDelta(t, 0.0, got, 0.001, "a species the range filter cannot score has no occurrence")
 	assert.False(t, valid, "a species missing from the prediction has no genuine score")
-	assert.Equal(t, 2, inner.calls,
-		"a cache miss must reach the uncached fallback, which recomputes the probable list")
+	assert.Equal(t, 1, inner.calls,
+		"a species absent from the index must not trigger a second prediction")
+
+	_, _ = o.GetSpeciesOccurrenceAtTime("Myotis brandtii_Brandt's Bat", at)
+	assert.Equal(t, 1, inner.calls, "the repeat lookup must be served from the cached index")
 }
 
 // TestGetSpeciesOccurrenceAtTime_InvalidWithoutGenuinePrediction guards the #3935

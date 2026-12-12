@@ -853,11 +853,24 @@ func (rfs *rangeFilterService) predictFilter(date time.Time, week float32, setti
 	return results, nil
 }
 
-// getCachedSpeciesScores returns occurrence scores with per-day caching, ported
-// verbatim from BirdNET.getCachedSpeciesScores (the cache lives on the service now).
+// cachedSpeciesIndex returns the occurrence index for targetDate, served from the
+// per-day cache when a current-generation entry exists and computed (and cached)
+// otherwise.
+//
+// The returned map is the cached instance itself, NOT a copy: an index is built before
+// it is published and is never written again (only the outer speciesCache map is
+// mutated, under speciesCacheMu), so reading it after the lock is released is safe, and
+// an entry evicted meanwhile stays alive and valid for whoever holds it. Callers must
+// treat it as read-only. This matters because the index spans the whole geomodel
+// vocabulary (scored at occurrenceScoreFloor), so copying it per detection — which is
+// what the occurrence path did — dominated the cost of reading a single species.
+//
+// active reports whether the scores are a genuine prediction; it is false for the
+// synthetic fail-open fallback, which is never cached or served (those scores are all
+// zero and would read as genuine "extremely rare" occurrences).
 // The caller supplies the settings snapshot so the cache key and the scored
 // prediction use one consistent generation.
-func (rfs *rangeFilterService) getCachedSpeciesScores(targetDate time.Time, settings *conf.Settings) (map[string]float64, error) {
+func (rfs *rangeFilterService) cachedSpeciesIndex(targetDate time.Time, settings *conf.Settings) (scores map[string]float64, active bool, err error) {
 	// Composite cache key: date + rounded lat/lon + model.
 	day := targetDate.Format(time.DateOnly)
 	cacheKey := fmt.Sprintf("%s|%.4f,%.4f|%s",
@@ -880,10 +893,9 @@ func (rfs *rangeFilterService) getCachedSpeciesScores(targetDate time.Time, sett
 	curGen := rfs.loadState().generation
 	rfs.speciesCacheMu.RLock()
 	if entry, ok := rfs.speciesCache[cacheKey]; ok && entry.key == cacheKey && entry.generation == curGen {
-		out := make(map[string]float64, len(entry.scores))
-		maps.Copy(out, entry.scores)
+		cached := entry.scores
 		rfs.speciesCacheMu.RUnlock()
-		return out, nil
+		return cached, true, nil
 	}
 	rfs.speciesCacheMu.RUnlock()
 
@@ -894,26 +906,25 @@ func (rfs *rangeFilterService) getCachedSpeciesScores(targetDate time.Time, sett
 	// cache write when a reload lands between a pre-call sample and the prediction.
 	speciesScores, filterActive, rfState, err := rfs.occurrenceScores(targetDate, settings)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	// Never cache or serve the synthetic fail-open scores (a backend unloaded, or a
 	// reload published no backend, after the caller's checks): they are all zero and
-	// would read as genuine "extremely rare" occurrences. An empty result sends the
-	// caller to its own fallback, which reports the score as not valid.
+	// would read as genuine "extremely rare" occurrences. Reporting them as not active
+	// makes the caller treat the score as not valid instead.
 	if !filterActive {
-		return map[string]float64{}, nil
+		return nil, false, nil
 	}
 	genBefore := rfState.generation
-	scores := buildOccurrenceIndex(speciesScores)
+	scores = buildOccurrenceIndex(speciesScores)
 
 	// WRITE PATH: double-check, evict old entries, publish new results.
 	rfs.speciesCacheMu.Lock()
 	genNow := rfs.loadState().generation
 	if entry, ok := rfs.speciesCache[cacheKey]; ok && entry.key == cacheKey && entry.generation == genNow {
-		out := make(map[string]float64, len(entry.scores))
-		maps.Copy(out, entry.scores)
+		cached := entry.scores
 		rfs.speciesCacheMu.Unlock()
-		return out, nil
+		return cached, true, nil
 	}
 	// Cache only when no reload swapped the backend across the prediction. generation is
 	// monotonic and written only under rfs.mu, so genBefore == genNow proves
@@ -936,9 +947,24 @@ func (rfs *rangeFilterService) getCachedSpeciesScores(targetDate time.Time, sett
 			generation: genNow,
 		}
 	}
-	out := make(map[string]float64, len(scores))
-	maps.Copy(out, scores)
 	rfs.speciesCacheMu.Unlock()
+	return scores, true, nil
+}
+
+// getCachedSpeciesScores returns a copy of the occurrence index for targetDate, so the
+// caller may keep or modify it. The hot read path uses cachedSpeciesIndex instead and
+// avoids the copy entirely; this wrapper keeps the original contract (an empty map,
+// never nil, when the prediction was the synthetic fail-open fallback).
+func (rfs *rangeFilterService) getCachedSpeciesScores(targetDate time.Time, settings *conf.Settings) (map[string]float64, error) {
+	cached, active, err := rfs.cachedSpeciesIndex(targetDate, settings)
+	if err != nil {
+		return nil, err
+	}
+	if !active {
+		return map[string]float64{}, nil
+	}
+	out := make(map[string]float64, len(cached))
+	maps.Copy(out, cached)
 	return out, nil
 }
 
@@ -963,32 +989,26 @@ func (rfs *rangeFilterService) occurrenceAtTime(species string, detectionTime ti
 		return 0.0, false
 	}
 
-	// Try cached scores first. getCachedSpeciesScores never returns (or caches) the
-	// synthetic fail-open scores, so a hit here is a genuine prediction.
-	cachedScores, err := rfs.getCachedSpeciesScores(detectionTime, settings)
-	if err == nil && len(cachedScores) > 0 {
-		if occurrence, found := lookupOccurrence(cachedScores, species); found {
-			return indexedOccurrence(occurrence)
-		}
-	}
-
-	// Fallback on cache miss. Anchor to the local calendar day (matching
-	// getCachedSpeciesScores, which keys on the local DateOnly of detectionTime).
-	day := wallclock.Noon(detectionTime)
-	speciesScores, filterActive, _, err := rfs.occurrenceScores(day, settings)
+	// cachedSpeciesIndex serves the index for the day, computing it when the cache
+	// cannot. It never returns (or caches) the synthetic fail-open scores, so active
+	// means this is a genuine prediction. Anchor to the local calendar day, matching
+	// its cache key, which uses the local DateOnly of detectionTime.
+	scores, active, err := rfs.cachedSpeciesIndex(wallclock.Noon(detectionTime), settings)
 	if err != nil {
 		rfs.Debug("Error getting probable species for occurrence: %v", err)
 		return 0.0, false
 	}
-	// A backend unloaded between the fast-path check and this prediction yields the
+	// A backend unloaded between the fast-path check and the prediction yields the
 	// synthetic fail-open scores; those are not genuine predictions.
-	if !filterActive {
+	if !active {
 		return 0.0, false
 	}
 
-	// Resolve through the same index the cache uses, so a cache miss cannot answer
-	// differently from a cache hit for the same species.
-	if occurrence, found := lookupOccurrence(buildOccurrenceIndex(speciesScores), species); found {
+	// The index is scored at occurrenceScoreFloor over the whole geomodel vocabulary,
+	// so a species absent from it has no geomodel score at all. Recomputing the
+	// prediction would build the very same index and miss again, so answer from this
+	// one: a cache hit and a cache miss cannot disagree for the same species.
+	if occurrence, found := lookupOccurrence(scores, species); found {
 		return indexedOccurrence(occurrence)
 	}
 

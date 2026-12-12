@@ -34,9 +34,14 @@ func (r minDetectionRequirement) discardReason(matched int) string {
 }
 
 // rarityMinDetections resolves the minimum confirmation count the rarity filter
-// requires for a species with the given occurrence probability. The tightest band
-// the occurrence falls under (the matching band with the smallest MaxOccurrence)
-// applies, so the result does not depend on the order of rf.Bands.
+// requires for a species with the given occurrence probability. The strictest
+// requirement among every band the occurrence falls under applies, so the result
+// depends on neither the order of rf.Bands nor on the counts decreasing as the
+// occurrence bounds grow. Taking the tightest band's count alone would let a
+// non-monotonic configuration (which validation accepts, since only the bounds must
+// be distinct) require FEWER confirmations for a rarer species than for a commoner
+// one: with bands {0.10: 2} and {0.90: 5}, an occurrence of 0.05 matches both and
+// would take 2, while 0.5 matches only the second and takes 5.
 //
 // Returns 0 (no override) when the filter is disabled, when no band matches, or when
 // the occurrence is not a genuine score (occurrenceValid false, or NaN), i.e. the
@@ -48,15 +53,17 @@ func rarityMinDetections(rf *conf.RarityFilterSettings, occurrenceValid bool, oc
 	}
 
 	minDetections := 0
-	tightest := 0.0
-	found := false
 	for _, band := range rf.Bands {
+		// A non-finite bound never describes a band: occurrence >= NaN is false, so a
+		// NaN-bounded band would otherwise match every species. ValidateSettings
+		// rejects these, so this only guards structs built in code.
+		if math.IsNaN(band.MaxOccurrence) {
+			continue
+		}
 		if occurrence >= band.MaxOccurrence {
 			continue
 		}
-		if !found || band.MaxOccurrence < tightest {
-			found = true
-			tightest = band.MaxOccurrence
+		if band.MinDetections > minDetections {
 			minDetections = band.MinDetections
 		}
 	}
