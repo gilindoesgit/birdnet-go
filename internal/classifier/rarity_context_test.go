@@ -110,8 +110,11 @@ func TestBuildOccurrenceIndex_CollidingSpeciesKeepOwnScores(t *testing.T) {
 
 // newAliasedGeomodelBirdNET builds a primary model whose classifier labels use the
 // legacy synonym while the geomodel labels use the current name, the configuration
-// that separates the occurrence cache's keys from the caller's lookup key.
-func newAliasedGeomodelBirdNET(t *testing.T, geoScore float32) (*Orchestrator, *fakeRangeFilter) {
+// that separates the occurrence cache's keys from the caller's lookup key. Each
+// configure function runs before the settings are published, so a caller can shape the
+// fixture without writing to the snapshot afterwards: a published snapshot is
+// read-only, and replacing it would make the range filter rebuild.
+func newAliasedGeomodelBirdNET(t *testing.T, geoScore float32, configure ...func(*conf.Settings)) (*Orchestrator, *fakeRangeFilter) {
 	t.Helper()
 
 	classifierLabels := []string{aliasLegacyLabel, "Turdus merula_Common Blackbird"}
@@ -124,6 +127,9 @@ func newAliasedGeomodelBirdNET(t *testing.T, geoScore float32) (*Orchestrator, *
 	settings.BirdNET.Longitude = 24.9
 	settings.BirdNET.RangeFilter.Model = conf.RangeFilterModelV3
 	settings.BirdNET.RangeFilter.Threshold = 0.01
+	for _, configure := range configure {
+		configure(settings)
+	}
 	publishTestSettings(t, settings)
 
 	inner := &fakeRangeFilter{scores: []float32{geoScore, geoScore}}
@@ -408,9 +414,9 @@ func TestIndexedOccurrence(t *testing.T) {
 // must be scored independently of the threshold to keep the genuine score.
 func TestGetSpeciesOccurrenceAtTime_IncludedBelowThresholdKeepsGenuineScore(t *testing.T) {
 	const belowThreshold = 0.005 // under the 0.01 inclusion threshold set by the helper
-	o, _ := newAliasedGeomodelBirdNET(t, belowThreshold)
-	settings := o.CurrentSettings()
-	settings.Realtime.Species.Include = []string{aliasCanonicalLabel}
+	o, _ := newAliasedGeomodelBirdNET(t, belowThreshold, func(s *conf.Settings) {
+		s.Realtime.Species.Include = []string{aliasCanonicalLabel}
+	})
 	at := time.Date(2026, 5, 14, 12, 0, 0, 0, time.Local)
 
 	got, valid := o.GetSpeciesOccurrenceAtTime(aliasCanonicalLabel, at)
